@@ -20,6 +20,15 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    id: "program-management",
+    title: "Reviving a module only 4 of 30 customers used",
+    description:
+      "A six-week MVP for automotive suppliers: project setup that builds itself from the car maker’s framework, and a dashboard that shows what needs attention.",
+    tags: ["Enterprise UX", "Program Management"],
+    image: "/images/projects/program-management.png",
+    href: "/work/ppm",
+  },
+  {
     id: "recruitment-ai",
     title: "What if your dashboard told you what to do first?",
     description:
@@ -27,15 +36,6 @@ export const projects: Project[] = [
     tags: ["AI-Powered", "Recruitment"],
     image: "/images/projects/recruitment-ai.png",
     href: "/work/recruitment",
-  },
-  {
-    id: "program-management",
-    title: "Redesigning an Underused Program Management Experience",
-    description:
-      "Joined a six-week discovery sprint to uncover adoption challenges and redesign the experience from the ground up.",
-    tags: ["Enterprise UX", "Program Management"],
-    image: "/images/projects/program-management.png",
-    href: "/work/ppm",
   },
   {
     id: "pharma-pricing",

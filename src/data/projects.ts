@@ -35,7 +35,7 @@ export const projects: Project[] = [
       "Joined a six-week discovery sprint to uncover adoption challenges and redesign the experience from the ground up.",
     tags: ["Enterprise UX", "Program Management"],
     image: "/images/projects/program-management.png",
-    href: "https://www.figma.com/deck/9hX12aLGOl2Rhj0rZTvi70/PPM-Case-Study?node-id=1-1090&t=ilQrvtIhL9PjsTqf-1&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1",
+    href: "/work/ppm",
   },
   {
     id: "pharma-pricing",

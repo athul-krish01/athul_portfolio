@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PPM case study · Athul Krishna</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:#FFFFFF;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden;font-family:Geist,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{font-weight:inherit;font-size:inherit}
+img,svg{max-width:100%}
+/* Glass edges while scrolling: a progressive blur over the content column only, feathered at the sides.
+   Each layer blurs a little more and covers a little less, so the blur deepens toward the edge with no seam.
+   The masks sit on the layers, never on the wrapper (a mask on the wrapper would stop the backdrop blur). */
+.fade{position:fixed;left:0;right:0;margin:0 auto;width:min(1120px,100%);height:84px;pointer-events:none;z-index:20;--side:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
+.fade.top{top:0}.fade.bot{bottom:0;height:72px}
+.fade i,.fade::after{position:absolute;inset:0;-webkit-mask-composite:source-in;mask-composite:intersect}
+.fade i:nth-child(1){-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px);--v:linear-gradient(var(--dir),#000 0%,#000 62%,transparent 100%)}
+.fade i:nth-child(2){-webkit-backdrop-filter:blur(2.5px);backdrop-filter:blur(2.5px);--v:linear-gradient(var(--dir),#000 0%,#000 42%,transparent 76%)}
+.fade i:nth-child(3){-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);--v:linear-gradient(var(--dir),#000 0%,#000 24%,transparent 54%)}
+.fade i:nth-child(4){-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);--v:linear-gradient(var(--dir),#000 0%,transparent 32%)}
+.fade::after{content:"";background:linear-gradient(var(--dir),rgba(255,255,255,.72),rgba(255,255,255,.28) 45%,rgba(255,255,255,0));--v:linear-gradient(#000,#000)}
+.fade i,.fade::after{-webkit-mask-image:var(--v),var(--side);mask-image:var(--v),var(--side)}
+.fade.top{--dir:to bottom}.fade.bot{--dir:to top}
+@media (max-width:760px){.fade{--side:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);height:64px}.fade.bot{height:56px}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.fade::after{background:linear-gradient(var(--dir),#fff,rgba(255,255,255,0))}}
+.secnav{position:fixed;z-index:30;display:flex;flex-direction:column;gap:2px}
+.secnav a{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;height:22px;font-family:Geist,system-ui,sans-serif;font-size:14px;font-weight:500;letter-spacing:-0.01em}
+/* Section nav: dashes, labels show on hover with a mouse */
+#nav{left:44px;top:50%;transform:translateY(-50%);opacity:0;pointer-events:none;transition:opacity 200ms cubic-bezier(0.23,1,0.32,1)}
+#nav.show{opacity:1;pointer-events:auto}
+#nav .ln{width:12px;height:2px;border-radius:2px;background:#D4D4D4;transform-origin:left;transition:width 200ms cubic-bezier(0.23,1,0.32,1),background-color 200ms ease}
+#nav .lb{color:#A3A3A3;opacity:0;transform:translateX(-4px);transition:opacity 150ms ease-out,transform 150ms cubic-bezier(0.23,1,0.32,1),color 150ms ease}
+#nav a.on .ln{width:20px;background:#171717}
+#nav a.on .lb{color:#171717}
+#nav a:focus-visible .lb{opacity:1;transform:none;color:#171717}
+@media (hover:hover) and (pointer:fine){#nav:hover .lb{opacity:1;transform:none}#nav a:hover .lb{color:#171717}#nav a:hover .ln{background:#A3A3A3}#nav a.on:hover .ln{background:#171717}}
+@media (prefers-reduced-motion:reduce){#nav,#nav .ln,#nav .lb{transition:none}}
+/* problem statement, words fill in on scroll, Excel turns green and its logo pops in */
+.reveal{font-family:Geist,system-ui,sans-serif;font-size:36px;line-height:46px;font-weight:500;letter-spacing:-0.03em;color:#D9D9D6;width:100%;max-width:880px}
+.reveal .rw{color:#D9D9D6}
+.reveal .xl-tile{display:inline-block;position:relative;overflow:hidden;width:40px;height:40px;margin:0 3px 0 10px;vertical-align:-0.2em;border-radius:11px;background:#FFFFFF;box-shadow:0 0 0 1px #E6E6E4,0 6px 16px rgba(16,124,65,0.10);opacity:0;transform:scale(.6) rotate(-12deg);transition:opacity 200ms ease-out,transform 450ms cubic-bezier(.34,1.56,.64,1)}
+.reveal .xl-tile img{position:absolute;left:50%;top:50%;width:24px;height:auto;transform:translate(-50%,-50%)}
+.reveal.xl-on .xl-tile{opacity:1;transform:none}
+.reveal .xl-word{transition:text-shadow .4s ease}
+@media (prefers-reduced-motion:reduce){.reveal .xl-tile{opacity:1;transform:none}}
+/* At a glance, bento */
+.gl{font-family:Geist,system-ui,sans-serif}
+.gl p{margin:0}
+.gl-head{display:flex;align-items:center;padding-bottom:24px}
+.gl-title{font-family:Geist,system-ui,sans-serif;font-size:16px;line-height:24px;font-weight:600;letter-spacing:-0.01em;color:#171717}
+.gl-card{display:flex;flex-direction:column;border-radius:24px;padding:28px;box-sizing:border-box;min-width:0}
+.gl-lb{font-family:Geist,system-ui,sans-serif;font-size:14px;line-height:20px;font-weight:500;color:#8A8A8A}
+.gl-h{font-family:Geist,system-ui,sans-serif;font-size:22px;line-height:30px;font-weight:600;letter-spacing:-0.02em;color:#171717;padding-top:14px}
+.gl-h2{font-family:Geist,system-ui,sans-serif;font-size:20px;line-height:28px;font-weight:500;letter-spacing:-0.015em;color:#171717;padding-top:14px}
+.gl-t{font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#6B6B6B;padding-top:10px}
+.gl-mute{color:#8A8A8A}
+.gl-num{font-family:Geist,system-ui,sans-serif;font-size:52px;line-height:56px;font-weight:600;letter-spacing:-0.045em;color:#171717;padding-top:14px}
+.gl-grey{background:#F5F5F3}.gl-sage{background:#F1F6E9}.gl-sand{background:#F7F4EE}.gl-mist{background:#F1F5F7}
+.gl-sage .gl-lb{color:#4F6B2E}.gl-sand .gl-lb{color:#7A5C2E}.gl-mist .gl-lb{color:#3E6274}
+/* Bento */
+.gl-bento{display:grid;grid-template-columns:1.12fr 1fr 1fr;grid-template-rows:auto auto;gap:10px}
+.gl-tall{grid-row:1/3}
+.gl-wide{grid-column:2/4}
+.gl-tall{overflow:hidden}
+.ka{position:relative;margin:auto -28px -28px;margin-top:auto;height:212px;flex-shrink:0}
+.ka-lines{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-width:1.2}
+.ka-lines path:nth-child(1){stroke:#DCE9CC}.ka-lines path:nth-child(2){stroke:#CFE0B8}.ka-lines path:nth-child(3){stroke:#BFD6A3}.ka-lines path:nth-child(4){stroke:#ACC98C}.ka-lines path:nth-child(5){stroke:#9BBE78}
+.ka-pick,.ka-plan{position:absolute;background:#FFFFFF;border-radius:12px;box-shadow:0 0 0 1px rgba(79,107,46,.08),0 10px 24px -8px rgba(60,80,35,.18)}
+.ka-pick{left:24px;top:22px;width:128px;padding:7px;display:flex;flex-direction:column;gap:3px;z-index:2}
+.ka-opt{display:flex;align-items:center;gap:7px;height:24px;padding:0 7px;border-radius:7px}
+.ka-opt b{font-family:Geist,system-ui,sans-serif;font-size:11.5px;line-height:14px;font-weight:500;color:#A3A3A3;letter-spacing:-0.005em}
+.ka-opt i{display:block;height:6px;border-radius:3px;background:#EDEDEA}
+.ka-radio{flex-shrink:0;width:10px;height:10px;border-radius:999px;box-shadow:inset 0 0 0 1.5px #D4D4D1}
+.ka-opt.on{background:#F1F6E9}.ka-opt.on b{color:#171717;font-weight:600}
+.ka-opt.on .ka-radio{box-shadow:inset 0 0 0 3px #4F6B2E;background:#FFFFFF}
+.ka-plan{right:20px;top:58px;width:176px;padding:11px 12px 10px;display:flex;flex-direction:column;gap:7px;z-index:1}
+.ka-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:2px}
+.ka-head i{display:block;height:6px;border-radius:3px;background:#E6E6E3}
+.ka-head .ka-sop{width:18px;background:#EDEDEA}
+.ka-row{display:flex;align-items:center;gap:8px;height:10px}
+.ka-lbl{display:block;flex-shrink:0;height:5px;border-radius:3px;background:#EDEDEA}
+.ka-track{position:relative;flex:1;height:8px}
+.ka-bar{position:absolute;top:0;height:8px;border-radius:999px}
+.ka-bar::after{content:"";position:absolute;right:-3px;top:50%;width:6px;height:6px;background:#4F6B2E;transform:translateY(-50%) rotate(45deg);border-radius:1.5px}
+.ka-foot{display:flex;align-items:center;justify-content:flex-end;gap:5px;padding-top:4px;border-top:1px solid #F0F0EE;margin-top:2px}
+.ka-foot b{font-family:Geist,system-ui,sans-serif;font-size:10.5px;line-height:14px;font-weight:600;color:#4F6B2E}
+.ka-ok{display:flex;align-items:center;justify-content:center;width:13px;height:13px;border-radius:999px;background:#5E8A3A}
+.ka-cursor{position:absolute;left:118px;top:42px;z-index:3;filter:drop-shadow(0 2px 3px rgba(0,0,0,.12))}
+/* Our bet (joined tinted cards), Outcome (open columns), Takeaways (outlined cards) */
+.tag8{display:inline-flex;align-self:flex-start;align-items:center;gap:5px;background:#FFFFFF;border-radius:7px;padding:3px 9px 3px 7px;font-family:Geist,system-ui,sans-serif;font-size:12.5px;line-height:18px;font-weight:500;color:#171717;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.tag8 svg{flex-shrink:0;width:13px;height:13px}
+.bet{display:flex;gap:6px}
+.bet-c{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:20px;padding:24px 24px 28px;border-radius:8px;box-sizing:border-box}
+.bet-c:first-child{border-radius:24px 8px 8px 24px}.bet-c:last-child{border-radius:8px 24px 24px 8px}
+.bet-c p{margin:0;font-family:Geist,system-ui,sans-serif;font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#2A2A2A}
+.bet-lav{background:#F5F3FB}.bet-mint{background:#EFF7F2}.bet-peach{background:#FCF3EC}
+.ocols{display:flex;padding-top:32px}
+.ocol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;padding:4px 32px 8px}
+.ocol:first-child{padding-left:0}.ocol:last-child{padding-right:0}
+.ocol+.ocol{border-left:1px solid #ECECEA}
+.oic{display:block;line-height:0}
+.ot{font-family:Geist,system-ui,sans-serif;font-size:18px;line-height:26px;font-weight:600;letter-spacing:-0.015em;color:#171717;padding-top:22px}
+.ocol p{margin:0;padding-top:8px;font-family:Geist,system-ui,sans-serif;font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#6B6B6B}
+.tk{display:flex;gap:14px}
+.tk-c{flex:1 1 0;min-width:0;display:flex;flex-direction:column;padding:26px 26px 30px;border-radius:20px;border:1px solid;box-sizing:border-box}
+.tk-n{font-family:Geist,system-ui,sans-serif;font-size:15px;line-height:20px;font-weight:500;font-variant-numeric:tabular-nums}
+.tk-t{font-family:Geist,system-ui,sans-serif;font-size:18px;line-height:26px;font-weight:500;letter-spacing:-0.015em;color:#171717;padding-top:18px}
+.tk-c p{margin:0;padding-top:10px;font-family:Geist,system-ui,sans-serif;font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#6B6B6B}
+.tk-sky{background:#F6FAFD;border-color:#E1ECF5}.tk-sky .tk-n{color:#3D7FB8}
+.tk-rose{background:#FDF6F7;border-color:#F3E1E4}.tk-rose .tk-n{color:#C25A6E}
+.tk-sand{background:#FCF9F2;border-color:#EFE6D2}.tk-sand .tk-n{color:#A87A2E}
+/* "Had it launched" line, a quiet callout so it isn't skimmed past */
+.measure{display:flex;gap:14px;align-items:flex-start;width:100%;max-width:880px;margin-top:40px;padding:20px 24px;box-sizing:border-box;border-radius:16px;background:linear-gradient(90deg,#F2F8F3 0%,rgba(242,248,243,0) 85%)}
+.measure-ic{flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:#FFFFFF;color:#2F8A5B;box-shadow:0 0 0 1px #E1EEE4;margin-top:0}
+.measure p{margin:0;font-family:Geist,system-ui,sans-serif;font-size:17px;line-height:28px;letter-spacing:-0.011em;color:#2A2A2A;max-width:640px}
+.measure mark{color:#171717;font-weight:500;background:linear-gradient(transparent 64%,#D6EBD9 64%,#D6EBD9 92%,transparent 92%);padding:0 1px}
+/* process strip, icon steps */
+.ps{list-style:none;display:flex;gap:6px;width:100%;max-width:880px;padding-top:32px}
+.ps-s{flex:1 1 0;min-width:0;display:flex;flex-direction:column;background:#F7F7F5;border-radius:8px;padding:16px 16px 18px;transition:transform 200ms cubic-bezier(0.23,1,0.32,1),background-color 200ms ease}
+.ps-s:first-child{border-radius:18px 8px 8px 18px}.ps-s:last-child{border-radius:8px 18px 18px 8px;background:#F1F6E9}
+@media (hover:hover) and (pointer:fine){.ps-s:hover{transform:translateY(-2px);background:#F2F2EF}.ps-s:last-child:hover{background:#EAF2DF}}
+.ps-top{display:flex;justify-content:space-between;align-items:flex-start}
+.ps-ic{line-height:0}
+.ps-n{font-family:Geist,system-ui,sans-serif;font-size:12.5px;line-height:18px;font-weight:500;color:#A3A3A3;font-variant-numeric:tabular-nums}
+.ps-nm{font-family:Geist,system-ui,sans-serif;font-size:15px;line-height:20px;font-weight:500;letter-spacing:-0.01em;color:#171717;padding-top:30px}
+.fade.top.at-top{opacity:0}
+.fade.top{transition:opacity 200ms ease}
+/* line breaking, press feedback */
+.board h1,.board h2,.board h3,.board .gl-h,.board .tk-t,.board .ot{text-wrap:balance}
+.board p{text-wrap:pretty}
+.board .press{cursor:pointer;transition:transform 160ms cubic-bezier(0.23,1,0.32,1)}
+.board .press:active{transform:scale(0.97)}
+.board .press-card:active{transform:scale(0.99)}
+
+
+/* Decision 1: scope diagram. Projects feed the program hub; colour stops at the scope line */
+.sdg{position:relative;width:100%;max-width:880px;height:360px}
+.sdg-stage{position:absolute;left:0;top:0;transform-origin:0 0;font-family:Geist,system-ui,sans-serif}
+.sdg-stage[hidden]{display:none}
+.sdg-stage>*{position:absolute}
+.sdg-lines{left:0;top:0;overflow:visible}
+.sdg-pill{height:42px;display:flex;align-items:center;justify-content:center;gap:9px;border-radius:999px;background:#fff;box-shadow:0 0 0 1px #ECECEA,0 8px 18px -12px rgba(0,0,0,.14);font-size:15px;line-height:20px;font-weight:500;color:#171717;letter-spacing:-0.01em}
+.sdg-pill-s{height:34px;gap:6px;font-size:13px;line-height:18px}
+.sdg-ring{width:10px;height:10px;border-radius:999px;box-shadow:0 0 0 1.5px currentColor;background:color-mix(in srgb,currentColor 22%,#fff)}
+.sdg-pill-s .sdg-ring{width:8px;height:8px}
+.sdg-hub{display:flex;align-items:center;justify-content:center;border-radius:14px;background:#fff;box-shadow:0 0 0 1px #E6E6E3,0 10px 24px -14px rgba(0,0,0,.18);font-size:16px;line-height:20px;font-weight:500;color:#8A8A8A}
+.sdg-bin{display:flex;align-items:center;justify-content:center;gap:10px;background-image:linear-gradient(#F0F0EE 1px,transparent 1px),linear-gradient(90deg,#F0F0EE 1px,transparent 1px);background-size:12px 12px;background-position:-1px -1px}
+.sdg-bin::before,.sdg-bin::after,.sdg-br::before,.sdg-br::after{content:"";position:absolute;width:10px;height:10px;border-color:#CFCFCB;border-style:solid}
+.sdg-bin::before{left:0;top:0;border-width:1px 0 0 1px}.sdg-bin::after{right:0;top:0;border-width:1px 1px 0 0}
+.sdg-br::before{left:0;bottom:0;border-width:0 0 1px 1px}.sdg-br::after{right:0;bottom:0;border-width:0 1px 1px 0}
+.sdg-br{position:absolute;inset:0}
+.sdg-lv{position:relative;font-size:16px;line-height:20px;font-weight:500;color:#8A8A8A;background:#fff;padding:2px 6px;border-radius:6px}
+.sdg-st{position:relative;display:inline-flex;align-items:center;gap:5px;border-radius:6px;padding:1px 7px 1px 6px;font-size:12px;line-height:18px;font-weight:500}
+.sdg-st i{width:6px;height:6px;border-radius:999px}
+.sdg-off{background:#fff;color:#8A8A8A;box-shadow:0 0 0 1px #E6E6E3}.sdg-off i{background:#C9C9C5}
+.sdg-scope{right:0;font-size:10.5px;line-height:14px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#A3A3A3}
+.sdg-on-t{color:#4F6B2E}
+@keyframes sdg-rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes sdg-fade{from{opacity:0}to{opacity:1}}
+.sdg.pre:not(.play) [data-in]{opacity:0}
+.sdg.play [data-in]{animation:sdg-rise 420ms cubic-bezier(0.23,1,0.32,1) both}
+.sdg.play svg[data-in]{animation-name:sdg-fade}
+.sdg.play [data-in="1"]{animation-delay:60ms}.sdg.play [data-in="2"]{animation-delay:180ms}.sdg.play [data-in="3"]{animation-delay:280ms}
+/* Visual frames: Glacier background, no grain. Drop a screen in as <img class="screen"> or <video class="screen">. */
+:root{--glacier:radial-gradient(65% 70% at 85% 15%,#E9F1F7 0%,rgba(233,241,247,0) 70%),radial-gradient(60% 70% at 10% 90%,#DCEDEA 0%,rgba(220,237,234,0) 70%),#E4EEF0}
+.vis{position:relative;isolation:isolate;overflow:hidden;background:var(--glacier);--ring:rgba(30,80,80,.08);--mock:0 2px 6px rgba(20,45,50,.04),0 16px 48px -8px rgba(20,45,50,.10),0 40px 100px -24px rgba(20,45,50,.12);--mock-sm:0 1px 3px rgba(20,45,50,.05),0 8px 24px -6px rgba(20,45,50,.12);--s1:rgba(30,80,80,.05);--s2:rgba(30,80,80,.10);--s3:rgba(30,80,80,.14)}
+.vis>.screen{position:absolute;left:7.7%;right:7.7%;top:9.4%;bottom:9.4%;width:auto;height:auto;object-fit:cover;object-position:top left;border-radius:12px;background:#fff;box-shadow:var(--mock)}
+.vis>.screen.fit{top:50%;bottom:auto;transform:translateY(-50%);overflow:hidden}
+.vis>.screen.fit>img{display:block;width:100%;height:auto}
+.vis .pin{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:999px;background:#171717;color:#fff;font:600 11px/20px Geist,sans-serif;text-align:center;box-shadow:0 0 0 3px rgba(255,255,255,.9),0 2px 6px rgba(30,80,80,.25)}
+.vis[data-name="Before visual slot"]>.screen{left:5%;right:5%}
+.vis[data-name="Framework screen slot"]>.screen{top:4.5%;bottom:4.5%;left:50%;right:auto;aspect-ratio:1440/900;transform:translateX(-50%)}
+.vis[data-name="Final framework slot"]>.screen{left:50%;right:auto;top:50%;bottom:auto;width:86.8%;aspect-ratio:1920/1148;transform:translate(-50%,-50%);overflow:hidden}
+.vis[data-name="Plan video slot"]>.screen{left:50%;right:auto;top:50%;bottom:auto;width:86.8%;aspect-ratio:2904/1734;transform:translate(-50%,-50%);overflow:hidden}
+.vis>.screen>video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.vis>.shot{position:absolute;left:3.5%;top:5.5%;width:220%;overflow:hidden;background:#fff;border-radius:6px;box-shadow:var(--mock-sm)}
+.vis>.shot.whole{width:180%}
+.vis>.shot.mid{left:50%;top:50%;width:88.9%;transform:translate(-50%,-50%);border-radius:8px}
+/* Expand button on each screen frame, and the full-screen viewer */
+.vis.zoomable{cursor:zoom-in}
+.vis-x{position:absolute;right:14px;bottom:14px;z-index:3;width:32px;height:32px;padding:0;border:0;border-radius:999px;display:grid;place-items:center;cursor:pointer;color:#525252;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 0 0 1px rgba(20,45,50,.06),0 2px 8px -2px rgba(20,45,50,.14);opacity:.8;transition:opacity .2s var(--ease-out),transform .2s var(--ease-out),background-color .2s,color .2s}
+.vis-sm>.vis-x{right:10px;bottom:10px;width:28px;height:28px}
+.vis:hover>.vis-x,.vis-x:focus-visible{opacity:1;background:#fff;color:#171717}
+.vis-x:active{transform:scale(.94)}
+.vis-x:focus-visible{outline:2px solid #171717;outline-offset:2px}
+.vw{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:72px 56px 112px;background:rgba(18,18,18,.94);opacity:0;transition:opacity .24s var(--ease-out)}
+.vw[hidden]{display:none}
+.vw.open{opacity:1}
+.vw-img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:12px;box-shadow:0 24px 80px -12px rgba(0,0,0,.5);transform:scale(.97);transition:transform .32s var(--ease-out),opacity .18s ease}
+.vw.open .vw-img{transform:none}
+.vw-img.swap{opacity:0}
+.vw button{padding:0;border:0;cursor:pointer;color:#fff;background:transparent;display:grid;place-items:center;transition:background-color .2s,opacity .2s,transform .2s var(--ease-out)}
+.vw button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.vw button:active{transform:scale(.94)}
+.vw-close{position:absolute;top:20px;right:20px;width:40px;height:40px;border-radius:999px;background:rgba(255,255,255,.1)!important}
+.vw-close:hover{background:rgba(255,255,255,.18)!important}
+.vw-bar{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:5px;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.vw-bar[hidden]{display:none}
+.vw-bar button{width:36px;height:36px;border-radius:999px}
+.vw-bar button:hover:not(:disabled){background:rgba(255,255,255,.1)}
+.vw-bar button:disabled{opacity:.3;cursor:default}
+.vw-count{min-width:60px;text-align:center;font:500 14px/20px Geist,sans-serif;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.72)}
+@media (max-width:760px){.vw{padding:64px 12px 96px}.vw-close{top:12px;right:12px}.vw-bar{bottom:20px}.vis-x{right:10px;bottom:10px;width:28px;height:28px}}
+@media (prefers-reduced-motion:reduce){.vw,.vw-img,.vis-x{transition:none}.vw-img{transform:none}}
+.vis>.shot.big{left:50%;top:6.7%;width:95%;transform:translateX(-50%);border-radius:12px;box-shadow:var(--mock)}
+@media (max-width:760px){.vis>.shot.big{border-radius:6px}}
+.vis>.shot>img{display:block;width:100%;height:auto}
+.vis>.pl{position:absolute;display:block;overflow:hidden;background:#fff}
+.vis>.pl>img{display:block;width:100%;height:auto}
+.vis>.pl-back{left:4.5%;top:6.5%;width:66%;border-radius:12px;box-shadow:var(--mock)}
+.vis>.pl-front{right:4.5%;top:55.5%;width:54%;border-radius:7px;box-shadow:var(--mock)}
+@media (max-width:760px){.vis>.pl-back{border-radius:6px}.vis>.pl-front{border-radius:4px}}
+@media (max-width:760px){.vis[data-name="Framework screen slot"]>.screen{top:50%;bottom:auto;left:5%;right:5%;transform:translateY(-50%)}}
+@media (max-width:760px){.vis[data-name="Final framework slot"]>.screen,.vis[data-name="Plan video slot"]>.screen{width:90%}}
+@media (max-width:760px){.vis .pin{width:18px;height:18px;margin:-9px 0 0 -9px;line-height:18px;font-size:10px}}
+@media (max-width:760px){.vis>.screen{left:5%;right:5%;top:7%;bottom:7%;border-radius:8px}}
+/* Page frame: sections are full width, content columns are capped and keep a gutter */
+:root{--g:48px;--ease-out:cubic-bezier(0.23,1,0.32,1)}
+.board{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;background:#FFFFFF}
+.board>[data-name]{padding-left:var(--g);padding-right:var(--g)}
+.board>.hero-band{padding-left:0;padding-right:0}
+.hero-band>[data-name="Hero visual slot"]{width:calc(100% - 2*var(--g))!important}
+.hero-video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.facts>div{min-width:0}
+.cta-btns span{white-space:nowrap}
+.cta-btns{flex-wrap:wrap}
+.next-in{min-width:0}
+.next>span:last-child{flex-shrink:0;padding-left:16px}
+[style*="aspect-ratio"]>span{text-align:center;padding:0 16px}
+
+/* Load: the opening settles in once */
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hero-band>[data-name="Hero visual slot"]{animation:rise 600ms var(--ease-out) both}
+[data-name="Intro"] [data-name="Tags"]{animation:rise 500ms var(--ease-out) 80ms both}
+[data-name="Intro"] h1{animation:rise 500ms var(--ease-out) 130ms both}
+[data-name="Intro"] h1+p{animation:rise 500ms var(--ease-out) 180ms both}
+
+.secnav a:focus-visible{outline:2px solid #171717;outline-offset:4px;border-radius:4px}
+.press:focus-visible{outline:2px solid #171717;outline-offset:3px}
+@media (max-width:1180px){.secnav{display:none}}
+
+/* Tablet */
+@media (max-width:960px){
+  :root{--g:32px}
+  .sp-xl{padding-top:112px!important}.sp-xxl{padding-top:128px!important}.sp-l{padding-top:96px!important}
+  .split{flex-direction:column;gap:24px}
+  .split>*{max-width:none!important;width:100%!important}
+  .split.before>[data-name="Before visual slot"]{max-width:none!important}
+  .split.before>div:last-child{padding-top:0!important}
+  .split.dec>div:last-child{max-width:480px!important}
+  .gl-bento{grid-template-columns:1fr 1fr}
+  .gl-tall{grid-row:1/3;grid-column:1}
+  .gl-wide{grid-column:1/3}
+  .ps{display:grid;grid-template-columns:repeat(3,1fr)}
+  .ps-s,.ps-s:first-child,.ps-s:last-child{border-radius:8px}
+  .ps-s:first-child{border-top-left-radius:18px}.ps-s:nth-child(3){border-top-right-radius:18px}
+  .ps-s:nth-child(4){border-bottom-left-radius:18px}.ps-s:last-child{border-bottom-right-radius:18px}
+  .ps-nm{padding-top:22px}
+  .facts{flex-wrap:wrap}
+  .facts>div{flex:1 1 calc(50% - 3px)!important}
+  .cta-box{flex-direction:column;align-items:flex-start!important;gap:24px}
+  .cta-box>div:first-child{max-width:520px!important}
+}
+/* Small tablet and large phone */
+@media (max-width:760px){
+  .bet,.tk{flex-direction:column}
+  .bet-c,.bet-c:first-child,.bet-c:last-child{border-radius:8px}
+  .bet-c:first-child{border-radius:24px 24px 8px 8px}.bet-c:last-child{border-radius:8px 8px 24px 24px}
+  .tk{gap:10px}
+  .ocols{flex-direction:column;gap:28px;padding-top:28px}
+  .ocol,.ocol:first-child,.ocol:last-child{padding:0}
+  .ocol+.ocol{border-left:0;border-top:1px solid #ECECEA;padding-top:28px}
+  .ot{padding-top:16px}
+  .next-in{gap:16px!important}
+  .card-media{width:112px!important;height:70px!important;flex-shrink:0}
+}
+/* Phone */
+@media (max-width:600px){
+  :root{--g:20px}
+  .sp-xl{padding-top:88px!important}.sp-xxl{padding-top:104px!important}.sp-l{padding-top:72px!important}.sp-m{padding-top:48px!important}.sp-s{padding-top:32px!important}.sp-intro{padding-top:40px!important}
+  .hero-band{gap:28px!important;padding-bottom:40px!important}
+  .topbar{padding:16px 20px 0!important}
+  .topbar>div:last-child{gap:18px!important}
+  .hero-band>[data-name="Hero visual slot"]{border-radius:12px!important}
+  h1{font-size:30px!important;line-height:38px!important}
+  h2{font-size:24px!important;line-height:32px!important}
+  h3{font-size:21px!important;line-height:28px!important}
+  .board [style*="font-size:17px"]{font-size:16px!important;line-height:26px!important}
+  .board [style*="font-size:18px;line-height:30px"]{font-size:17px!important;line-height:28px!important}
+  .board .reveal{font-size:26px;line-height:35px}
+  .gl-h{font-size:20px;line-height:28px}.gl-h2{font-size:18px;line-height:26px}
+  .reveal .xl-tile{width:30px;height:30px;border-radius:9px;margin:0 2px 0 7px}
+  .reveal .xl-tile img{width:18px}
+  .measure p{font-size:16px;line-height:26px}
+  .measure{padding:16px 18px;background:linear-gradient(180deg,#F2F8F3 0%,rgba(242,248,243,0) 100%)}
+  .facts{display:grid!important;grid-template-columns:1fr 1fr;gap:6px!important}
+  .facts>div:nth-child(1){order:1}.facts>div:nth-child(4){order:2}
+  .facts>div:nth-child(2){order:3;grid-column:1/3}.facts>div:nth-child(3){order:4;grid-column:1/3}
+  .gl-bento{grid-template-columns:1fr}
+  .gl-tall,.gl-wide{grid-row:auto;grid-column:auto}
+  .gl-card{padding:24px;border-radius:20px}
+  .ka{margin:20px -24px -24px}
+  .gl-num{font-size:44px;line-height:48px}
+  .kpis{flex-direction:column}
+  .kpis>div{border-left:0!important;padding:22px 24px 24px!important}
+  .kpis>div+div{border-top:1px solid #E8E8E6}
+  .kpis [style*="font-size:36px"]{font-size:32px!important;line-height:36px!important}
+  .ps{grid-template-columns:repeat(2,1fr)}
+  .ps-s:nth-child(n){border-radius:8px}
+  .ps-s:first-child{border-top-left-radius:18px}.ps-s:nth-child(2){border-top-right-radius:18px}
+  .ps-s:nth-child(5){border-bottom-left-radius:18px}.ps-s:last-child{border-bottom-right-radius:18px}
+  .duo{flex-direction:column;gap:28px!important}
+  .duo>div{max-width:none!important}
+  [data-name="Decision 4"]>div:last-child,[data-name="Final design"]>div:last-child{gap:40px!important;width:100%}
+  [data-name="Final design"]{gap:32px!important}
+  [data-name^="Decision"]{gap:28px!important}
+  [style*="aspect-ratio"]{border-radius:14px!important}
+  [style*="aspect-ratio:1040/620"],[style*="aspect-ratio:1040/640"],[style*="aspect-ratio:880/360"]{aspect-ratio:4/3!important}
+  [style*="aspect-ratio"] span[style*="width:100%"]{padding:0 16px}
+  .cta-box{padding:28px 24px!important;border-radius:20px!important}
+  .cta-box span[style*="font-size:28px"]{font-size:24px!important;line-height:32px!important}
+  .next{padding:10px 18px 10px 10px!important;border-radius:20px!important}
+  .next [style*="font-size:18px"]{font-size:16px!important;line-height:22px!important}
+  .foot{flex-direction:column;align-items:flex-start!important;gap:14px}
+  .foot>div{flex-wrap:wrap;gap:18px!important}
+}
+@media (max-width:380px){
+  .card-media{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important}
+  .hero-band>[data-name="Hero visual slot"],[data-name="Intro"] [data-name="Tags"],[data-name="Intro"] h1,[data-name="Intro"] h1+p{animation:none}
+}
+</style></head>
+<body>
+<div class="fade top" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="fade bot" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<nav id="nav" class="secnav" aria-label="Sections"></nav>
+<main class="board"><div data-name="Hero band" class="hero-band" style="display:flex;flex-direction:column;align-items:center;width:100%;background:var(--glacier);gap:56px;padding-bottom:72px;box-sizing:border-box">
+  <div data-name="Top bar" class="topbar" style="display:flex;width:100%;justify-content:space-between;align-items:center;padding:28px 48px 0;box-sizing:border-box">
+    <div style="display:flex;align-items:center;gap:6px;background:#FFFFFF;border-radius:999px;padding:7px 14px 7px 10px">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3.5 5.5 8l4.5 4.5" stroke="#6B6B6B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span style="font-family:Geist;font-size:14px;line-height:20px;font-weight:500;color:#171717;letter-spacing:-0.01em">Case study</span>
+    </div>
+    <div style="display:flex;gap:28px;align-items:center">
+      <span style="font-family:Geist;font-size:14px;line-height:20px;font-weight:500;color:#171717">Work</span>
+      <span style="font-family:Geist;font-size:14px;line-height:20px;font-weight:500;color:#8A8A8A">About</span>
+      <span style="font-family:Geist;font-size:14px;line-height:20px;font-weight:500;color:#8A8A8A">Resume</span>
+    </div>
+  </div>
+  <div data-name="Hero visual slot" style="width:100%;max-width:1000px;aspect-ratio:2910/1738;border-radius:20px;overflow:hidden;isolation:isolate;background:#FFFFFF;box-shadow:0 2px 6px rgba(20,45,50,.04),0 16px 48px -8px rgba(20,45,50,.10),0 40px 100px -24px rgba(20,45,50,.12)">
+    <video class="hero-video" src="/case-studies/ppm/assets/video/hero-new-project.mp4" poster="/case-studies/ppm/assets/video/hero-new-project-poster.webp" width="2910" height="1738" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="Workura: creating a project, from the dashboard through the APQP framework, the project details and the plan, to the Create this project summary."></video>
+  </div>
+</div>
+<div data-name="Intro" class="sp-intro" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:56px">
+  <div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:0px">
+    <div data-name="Tags" style="display:flex;gap:6px;padding-bottom:18px">
+      <div style="display:flex;align-items:center;background:#FFFFFF;border:1px solid #E6E6E4;border-radius:999px;padding:3px 10px"><span style="font-family:Geist;font-size:12.5px;line-height:18px;font-weight:500;letter-spacing:0;color:#2A2A2A">2025</span></div>
+      <div style="display:flex;align-items:center;background:#FFFFFF;border:1px solid #E6E6E4;border-radius:999px;padding:3px 10px"><span style="font-family:Geist;font-size:12.5px;line-height:18px;font-weight:500;letter-spacing:0;color:#2A2A2A">Automotive suppliers</span></div>
+    </div>
+    <h1 style="font-family:Geist;font-size:36px;line-height:44px;font-weight:600;letter-spacing:-0.03em;color:#171717;width:100%;max-width:880px">Reviving a module only 4 of 30 customers used</h1>
+    <p style="font-family:Geist;font-size:18px;line-height:30px;letter-spacing:-0.011em;color:#6B6B6B;width:100%;max-width:640px;padding-top:14px">In a six-week MVP, I designed project setup that builds itself from the car maker's framework, and a dashboard that shows which projects need attention without opening them.</p>
+  </div>
+</div>
+<div data-name="Fact tiles" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:40px"><div class="facts" style="display:flex;gap:5px;align-items:stretch;width:100%;max-width:880px"><div style="display:flex;flex-direction:column;gap:6px;flex:1 1 122px;min-width:0;background:#F7F7F5;border-radius:14px;padding:16px 18px;box-sizing:border-box"><span style="font-family:Geist;font-size:14px;line-height:20px;font-weight:500;color:#8A8A8A">Role</span><span style="font-family:Geist;font-size:15px;line-height:22px;letter-spacing:-0.01em;color:#171717">UX designer</span></div><div style="display:flex;flex-direction:column;gap:6px;flex:none;width:100%;max-width:372px;background:#F7F7F5;border-radius:14px;padding:16px 18px;box-sizing:border-box"><span style="font-family:Geist;font-size:14px;line-height:20px;font-weight:500;color:#8A8A8A">Team</span><span style="font-family:Geist;font-size:15px;line-height:22px;letter-spacing:-0.01em;color:#171717">2 UX designers, 1 senior user researcher, 2 project managers, 1 senior software engineer</span></div><div style="display:flex;flex-direction:column;gap:6px;flex:1 1 206px;min-width:0;background:#F7F7F5;border-radius:14px;padding:16px 18px;box-sizing:border-box"><span style="font-family:Geist;font-size:14px;line-height:20px;font-weight:500;color:#8A8A8A">Status</span><span style="font-family:Geist;font-size:15px;line-height:22px;letter-spacing:-0.01em;color:#171717">Approved and handed off. Not launched</span></div><div style="display:flex;flex-direction:column;gap:6px;flex:1 1 165px;min-width:0;background:#F7F7F5;border-radius:14px;padding:16px 18px;box-sizing:border-box"><span style="font-family:Geist;font-size:14px;line-height:20px;font-weight:500;color:#8A8A8A">Platform</span><span style="font-family:Geist;font-size:15px;line-height:22px;letter-spacing:-0.01em;color:#171717">Web, enterprise B2B</span></div></div><p data-name="Confidentiality note" style="display:flex;gap:7px;align-items:flex-start;width:100%;max-width:880px;padding-top:14px;font-family:Geist;font-size:13px;line-height:20px;letter-spacing:-0.005em;color:#A3A3A3"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:3.5px"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><span>Workura is an alias. Interface data and customer details have been recreated to protect confidentiality.</span></p></div>
+<div data-name="At a glance" class="sp-xl" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:140px"><div class="gl" style="width:100%;max-width:880px">
+<div class="gl-head"><span class="gl-title">At a glance</span></div>
+<div class="gl-bento">
+<div class="gl-card gl-sage gl-tall"><span class="gl-lb">Key decision</span><p class="gl-h">Picking the car maker's framework, like APQP, builds the project's phases, milestones and gates, so no project starts blank.</p><div class="ka" aria-hidden="true"><svg class="ka-lines" viewBox="0 0 320 210" preserveAspectRatio="none"><path d="M-10 44 C 90 114, 190 4, 330 104" /><path d="M-10 52 C 90 122, 190 12, 330 112" /><path d="M-10 60 C 90 130, 190 20, 330 120" /><path d="M-10 68 C 90 138, 190 28, 330 128" /><path d="M-10 76 C 90 146, 190 36, 330 136" /></svg><div class="ka-plan"><div class="ka-head"><i style="width:44px"></i><i class="ka-sop"></i></div><div class="ka-row"><i class="ka-lbl" style="width:26px"></i><span class="ka-track"><i class="ka-bar" style="left:0%;width:38%;background:#CFE0B8"></i></span></div><div class="ka-row"><i class="ka-lbl" style="width:32px"></i><span class="ka-track"><i class="ka-bar" style="left:24%;width:36%;background:#B8D19A"></i></span></div><div class="ka-row"><i class="ka-lbl" style="width:22px"></i><span class="ka-track"><i class="ka-bar" style="left:46%;width:30%;background:#A0C07C"></i></span></div><div class="ka-row"><i class="ka-lbl" style="width:28px"></i><span class="ka-track"><i class="ka-bar" style="left:64%;width:32%;background:#7FA35A"></i></span></div><div class="ka-foot"><span class="ka-ok"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span><b>SOP</b></div></div><div class="ka-pick"><div class="ka-opt on"><span class="ka-radio"></span><b>APQP</b></div><div class="ka-opt"><span class="ka-radio"></span><b>VDA MLA</b></div><div class="ka-opt"><span class="ka-radio"></span><i style="width:38px"></i></div></div><svg class="ka-cursor" width="18" height="18" viewBox="0 0 24 24"><path d="M5 3l14 7.5-6.2 1.7L10 18.5z" fill="#FFFFFF" stroke="#4F6B2E" stroke-width="1.6" stroke-linejoin="round"/></svg></div></div>
+<div class="gl-card gl-grey"><span class="gl-lb">Problem</span><span class="gl-num">4 of 30</span><p class="gl-t">Only 4 of 30 customers used the module. The rest planned in Excel or a competitor's tool.</p></div>
+<div class="gl-card gl-sand"><span class="gl-lb">Outcome</span><p class="gl-h2">Approved by the COO and handed off. <span class="gl-mute">Never launched.</span></p></div>
+<div class="gl-card gl-mist gl-wide"><span class="gl-lb">My role</span><p class="gl-h2">Joined the interviews and research, shaped the information architecture with the team, then designed project creation and the project dashboard.</p></div>
+</div>
+</div></div>
+<div data-name="The problem" class="sp-xl" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:140px">
+  <div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:16px">
+    <span style="font-family:Geist;font-size:16px;line-height:24px;font-weight:600;letter-spacing:-0.01em;color:#171717">The problem</span>
+    <h2 style="font-family:Geist;font-size:28px;line-height:36px;font-weight:600;letter-spacing:-0.025em;color:#171717;width:100%;max-width:640px">Customers used Workura for everything except their programs</h2>
+    <div class="split cols" style="display:flex;justify-content:space-between;padding-top:24px">
+      <div style="display:flex;flex-direction:column;gap:20px;width:100%;max-width:420px">
+        <p style="font-family:Geist;font-size:17px;line-height:28px;letter-spacing:-0.011em;color:#525252">Workura is software for automotive suppliers, the companies that make parts like seats and wiring for car makers. Its quoting, BOM and forecasting modules are widely used. Its PPM module, for managing portfolios, programs and projects, is not.</p>
+        <p style="font-family:Geist;font-size:17px;line-height:28px;letter-spacing:-0.011em;color:#525252"><span style="color:#171717;font-weight:500">How it works:</span> every new part is a project that follows the car maker's framework, like APQP: phases, milestones and review gates, all planned back from the start of production (SOP). A missed deadline can cost up to $25,000 a day.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:20px;width:100%;max-width:420px">
+        <p style="font-family:Geist;font-size:17px;line-height:28px;letter-spacing:-0.011em;color:#525252">So when a program manager at a seat supplier wins a contract, two to three years of phases and gates need a home. Workura gives her a blank form, so she opens Excel.</p>
+        <p style="font-family:Geist;font-size:17px;line-height:28px;letter-spacing:-0.011em;color:#525252">That cost more than one module. The CEO saw PPM as Workura's front door, and a competitor with weaker integration kept winning deals on user experience.</p>
+      </div>
+    </div>
+  </div>
+</div>
+<div data-name="Stat tiles" class="sp-s" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:48px;gap:12px"><div class="kpis" style="display:flex;width:100%;max-width:880px;border:1px solid #E8E8E6;border-radius:20px;box-sizing:border-box"><div style="display:flex;flex-direction:column;flex:1 1 0;min-width:0;padding:26px 28px 28px;box-sizing:border-box;"><span style="font-family:Geist;font-size:14px;line-height:20px;font-weight:500;color:#8A8A8A">Adoption</span><span style="font-family:Geist;font-size:36px;line-height:40px;font-weight:600;letter-spacing:-0.04em;color:#171717;padding-top:14px">4 of 30</span><span style="font-family:Geist;font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#6B6B6B;padding-top:8px">customers used the module</span></div><div style="display:flex;flex-direction:column;flex:1 1 0;min-width:0;padding:26px 28px 28px;box-sizing:border-box;border-left:1px solid #E8E8E6;"><span style="font-family:Geist;font-size:14px;line-height:20px;font-weight:500;color:#8A8A8A">Churn</span><span style="font-family:Geist;font-size:36px;line-height:40px;font-weight:600;letter-spacing:-0.04em;color:#171717;padding-top:14px">70%</span><span style="font-family:Geist;font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#6B6B6B;padding-top:8px">on PPM, against 5% on other modules</span></div><div style="display:flex;flex-direction:column;flex:1 1 0;min-width:0;padding:26px 28px 28px;box-sizing:border-box;border-left:1px solid #E8E8E6;"><span style="font-family:Geist;font-size:14px;line-height:20px;font-weight:500;color:#8A8A8A">Cost of delay</span><span style="font-family:Geist;font-size:36px;line-height:40px;font-weight:600;letter-spacing:-0.04em;color:#171717;padding-top:14px">$25,000</span><span style="font-family:Geist;font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#6B6B6B;padding-top:8px">a day for a missed deadline</span></div></div><span style="font-family:Geist;font-size:13px;line-height:20px;letter-spacing:-0.005em;color:#A3A3A3;width:100%;max-width:880px">Source: COO and sales</span></div>
+<div data-name="Before screen" class="sp-m" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:72px;gap:32px">
+  <p style="font-family:Geist;font-size:17px;line-height:28px;letter-spacing:-0.011em;color:#525252;width:100%;max-width:880px">Interviews kept landing on two things: the tool didn't match how they worked, and every new project started from scratch, taking hours. And to check on a project, you had to open it.</p>
+  <div class="split before" style="display:flex;gap:40px;width:100%;max-width:880px;align-items:flex-start">
+    <div class="vis" data-name="Before visual slot" style="width:100%;max-width:560px;aspect-ratio:560/380;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;flex-shrink:0">
+      <div class="screen fit"><img src="/case-studies/ppm/assets/before-form.webp" width="2000" height="1126" loading="lazy" decoding="async" alt="The old New Project form: fourteen blank fields in two columns, with no phases, milestones or gates."><span class="pin" style="left:38%;top:39.8%" aria-hidden="true">1</span><span class="pin" style="left:50%;top:80%" aria-hidden="true">2</span><span class="pin" style="left:80%;top:52.3%" aria-hidden="true">3</span></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:20px;width:100%;max-width:280px;padding-top:8px">
+      <div style="display:flex;gap:12px"><div style="width:22px;height:22px;border-radius:999px;background:#171717;display:flex;align-items:center;justify-content:center;flex-shrink:0"><span style="font-family:Geist;font-size:12px;line-height:14px;font-weight:600;color:#FFFFFF">1</span></div><span style="font-family:Geist;font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#525252">Fourteen look-alike fields, all blank</span></div>
+      <div style="display:flex;gap:12px"><div style="width:22px;height:22px;border-radius:999px;background:#171717;display:flex;align-items:center;justify-content:center;flex-shrink:0"><span style="font-family:Geist;font-size:12px;line-height:14px;font-weight:600;color:#FFFFFF">2</span></div><span style="font-family:Geist;font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#525252">No phases, milestones or gates</span></div>
+      <div style="display:flex;gap:12px"><div style="width:22px;height:22px;border-radius:999px;background:#171717;display:flex;align-items:center;justify-content:center;flex-shrink:0"><span style="font-family:Geist;font-size:12px;line-height:14px;font-weight:600;color:#FFFFFF">3</span></div><span style="font-family:Geist;font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#525252">Nothing ties the plan to SOP</span></div>
+    </div>
+  </div>
+</div>
+<div data-name="Problem statement" class="sp-xl" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:140px">
+  <div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:16px">
+    <span style="font-family:Geist;font-size:16px;line-height:24px;font-weight:600;letter-spacing:-0.01em;color:#171717">Problem statement</span>
+    <p class="reveal" data-name="Statement text" aria-label="Program managers can&#x27;t set up or track a project the way they actually plan it, in phases and gates. So they plan in Excel, and Workura loses the module meant to be its front door."><span class="rw" data-to="#171717">Program</span> <span class="rw" data-to="#171717">managers</span> <span class="rw" data-to="#171717">can't</span> <span class="rw" data-to="#171717">set</span> <span class="rw" data-to="#171717">up</span> <span class="rw" data-to="#171717">or</span> <span class="rw" data-to="#171717">track</span> <span class="rw" data-to="#171717">a</span> <span class="rw" data-to="#171717">project</span> <span class="rw" data-to="#171717">the</span> <span class="rw" data-to="#171717">way</span> <span class="rw" data-to="#171717">they</span> <span class="rw" data-to="#171717">actually</span> <span class="rw" data-to="#171717">plan</span> <span class="rw" data-to="#171717">it,</span> <span class="rw" data-to="#171717">in</span> <span class="rw" data-to="#171717">phases</span> <span class="rw" data-to="#171717">and</span> <span class="rw" data-to="#171717">gates.</span> <span class="rw" data-to="#171717">So</span> <span class="rw" data-to="#171717">they</span> <span class="rw" data-to="#171717">plan</span> <span class="rw" data-to="#171717">in</span> <span class="rw xl-word" data-to="#107C41">Excel</span><span class="xl-tile" aria-hidden="true"><img src="/case-studies/ppm/assets/excel.svg" alt="" width="24" height="22"></span><span class="rw" data-to="#8A8A8A">,</span> <span class="rw" data-to="#8A8A8A">and</span> <span class="rw" data-to="#8A8A8A">Workura</span> <span class="rw" data-to="#8A8A8A">loses</span> <span class="rw" data-to="#8A8A8A">the</span> <span class="rw" data-to="#8A8A8A">module</span> <span class="rw" data-to="#8A8A8A">meant</span> <span class="rw" data-to="#8A8A8A">to</span> <span class="rw" data-to="#8A8A8A">be</span> <span class="rw" data-to="#8A8A8A">its</span> <span class="rw" data-to="#8A8A8A">front</span> <span class="rw" data-to="#8A8A8A">door.</span></p>
+  </div>
+</div>
+<div data-name="Our bet" class="sp-xl" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:140px"><div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:24px"><span style="font-family:Geist;font-size:16px;line-height:24px;font-weight:600;letter-spacing:-0.01em;color:#171717">Our bet</span><div class="bet"><div class="bet-c bet-lav"><span class="tag8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7A62C9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>We believed</span><p>If picking a framework builds the plan, and the dashboard shows health at a glance, program managers will run their projects in Workura.</p></div><div class="bet-c bet-mint"><span class="tag8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2F8A5B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>Success looks like</span><p>More customers with a project updated in the last 30 days, up from 4 of 30.</p></div><div class="bet-c bet-peach"><span class="tag8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C0703A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>We'd watch for</span><p>People deleting the milestones a framework creates, in a project's first week. That would mean the framework doesn't fit.</p></div></div></div></div>
+<div data-name="The risk" class="sp-xl" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:140px">
+  <div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:16px">
+    <span style="font-family:Geist;font-size:16px;line-height:24px;font-weight:600;letter-spacing:-0.01em;color:#171717">The risk</span>
+    <p style="font-family:Geist;font-size:17px;line-height:28px;letter-spacing:-0.011em;color:#525252;width:100%;max-width:640px;border-left:2px solid #E8E8E6;padding-left:20px"><span style="color:#171717;font-weight:500">A framework can create dozens of milestones at once.</span> Show them all together and we'd swap an empty page for an overwhelming one. <span style="color:#171717">So the plan opens one phase at a time, and everything stays editable.</span></p>
+  </div>
+</div>
+<div data-name="How we worked" class="sp-xl" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:140px"><div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:16px"><span style="font-family:Geist;font-size:16px;line-height:24px;font-weight:600;letter-spacing:-0.01em;color:#171717">How we worked</span><h2 style="font-family:Geist;font-size:28px;line-height:36px;font-weight:600;letter-spacing:-0.025em;color:#171717;width:100%;max-width:640px">Six weeks, so we prototyped early</h2>
+<div class="split cols" style="display:flex;justify-content:space-between;padding-top:24px"><p style="font-family:Geist;font-size:17px;line-height:28px;letter-spacing:-0.011em;color:#525252;width:100%;max-width:420px">I joined the interviews with our senior user researcher and helped synthesise them, shaped the information architecture with the other UX designer, and planned the MVP with the project managers. Then I designed project creation and the project dashboard, while the other UX designer designed the WBS. Our senior software engineer checked feasibility as we went.</p><p style="font-family:Geist;font-size:17px;line-height:28px;letter-spacing:-0.011em;color:#525252;width:100%;max-width:420px">With six weeks, we couldn't research everything first. After a few stakeholder meetings we built a quick prototype in Lovable, put it in front of two automotive program management experts, and reworked the information architecture and both flows from their feedback.</p></div>
+<ol data-name="Process strip" class="ps"><li class="ps-s"><div class="ps-top"><span class="ps-ic" style="color:#3D7FB8"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 9a2 2 0 0 1-2 2H6l-3 3V4a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2z"/><path d="M18 9h1a2 2 0 0 1 2 2v10l-3-3h-6a2 2 0 0 1-2-2v-1"/></svg></span><span class="ps-n">01</span></div><span class="ps-nm">Interviews</span></li><li class="ps-s"><div class="ps-top"><span class="ps-ic" style="color:#8A6BC0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><path d="M17 14v6"/><path d="M14 17h6"/></svg></span><span class="ps-n">02</span></div><span class="ps-nm">Synthesis</span></li><li class="ps-s"><div class="ps-top"><span class="ps-ic" style="color:#C0703A"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="5" rx="1.2"/><rect x="2.5" y="16.5" width="6" height="5" rx="1.2"/><rect x="15.5" y="16.5" width="6" height="5" rx="1.2"/><path d="M12 7.5v4.5"/><path d="M5.5 16.5V14a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v2.5"/></svg></span><span class="ps-n">03</span></div><span class="ps-nm">IA and MVP plan</span></li><li class="ps-s"><div class="ps-top"><span class="ps-ic" style="color:#C25A6E"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M3 7h18"/><path d="m12.5 12.5 6.5 2.6-2.8 1-1 2.9z"/></svg></span><span class="ps-n">04</span></div><span class="ps-nm">Lovable prototype</span></li><li class="ps-s"><div class="ps-top"><span class="ps-ic" style="color:#2F8A8A"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 10.5-4"/><path d="m15 19 2 2 4-4"/></svg></span><span class="ps-n">05</span></div><span class="ps-nm">Expert review</span></li><li class="ps-s"><div class="ps-top"><span class="ps-ic" style="color:#4F6B2E"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M3 9h18"/><path d="M9 21V9"/></svg></span><span class="ps-n">06</span></div><span class="ps-nm">Final design</span></li></ol></div></div><div data-name="Key decisions label" class="sp-xl" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:140px"><div style="display:flex;flex-direction:column;width:100%;max-width:880px"><span style="font-family:Geist;font-size:16px;line-height:24px;font-weight:600;letter-spacing:-0.01em;color:#171717">Key decisions</span></div></div><div data-name="Decision 1" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:24px;gap:40px"><div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:20px"><div style="display:flex;gap:6px"><div style="display:flex;align-items:center;background:#FFFFFF;border:1px solid #E6E6E4;border-radius:999px;padding:3px 10px"><span style="font-family:Geist;font-size:12.5px;line-height:18px;font-weight:500;letter-spacing:0;color:#2A2A2A">Decision 1</span></div></div><h3 style="font-family:Geist;font-size:24px;line-height:32px;font-weight:600;letter-spacing:-0.02em;color:#171717;width:100%;max-width:640px">Get the project right before the program</h3>
+<div class="split dec" style="display:flex;justify-content:space-between;align-items:flex-start"><div style="display:flex;flex-direction:column;gap:16px;width:100%;max-width:540px"><p style="font-family:Geist;font-size:17px;line-height:28px;letter-spacing:-0.011em;color:#525252">Research left a long wish list and six weeks. The daily pain sat at the project level, and every program and portfolio view is built from projects. A thin version of every level would only produce shallow screens. So we scoped the MVP to Project Management, and the COO approved it.</p></div><div style="display:flex;flex-direction:column;gap:14px;width:100%;max-width:290px;background:#F7F4EE;border-radius:16px;padding:18px 20px 20px;box-sizing:border-box"><span class="tag8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A8792F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16"/><path d="M8 20h8"/><path d="M4 7h16"/><path d="M6 7 3 13.5a3 3 0 0 0 6 0Z"/><path d="M18 7l-3 6.5a3 3 0 0 0 6 0Z"/></svg>Trade-off</span><span style="font-family:Geist;font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#2A2A2A">Leadership's portfolio view had to wait.</span></div></div></div><div class="sdg" data-name="Scope diagram" role="img" aria-label="Four projects feed one program, which feeds the portfolio. Project is in the MVP; program and portfolio had to wait."><div class="sdg-stage sdg-wide" style="width:880px;height:360px"><svg class="sdg-lines" data-in="2" viewBox="0 0 880 360" width="880" height="360"><path d="M0 180H880" stroke="#ECECEA" stroke-width="1"/><g fill="none" stroke-width="1.2"><path d="M134 66C134 148 300 172 380 172" stroke="#3D7FB8" stroke-opacity=".28"/><path d="M338 66C338 122 410 118 410 158" stroke="#8A6BC0" stroke-opacity=".28"/><path d="M542 66C542 122 470 118 470 158" stroke="#C0703A" stroke-opacity=".28"/><path d="M746 66C746 148 580 172 500 172" stroke="#2F8A5B" stroke-opacity=".28"/></g><g fill="none" stroke="#CBCBC7" stroke-width="1.2" stroke-dasharray="2 4"><path d="M440 202V286"/><path d="M404 202C380 240 250 250 200 286"/><path d="M476 202C500 240 630 250 680 286"/></g><g fill="#D9D9D6"><circle cx="440" cy="236" r="2.6"/><circle cx="318" cy="252" r="2.6"/><circle cx="586" cy="257" r="2.6"/></g><circle r="3" fill="#3D7FB8"><animateMotion dur="3.2s" begin="-0.00s" repeatCount="indefinite" path="M134 66C134 148 300 172 380 172"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.82;1" dur="3.2s" begin="-0.00s" repeatCount="indefinite"/></circle><circle r="3" fill="#3D7FB8"><animateMotion dur="3.2s" begin="-1.07s" repeatCount="indefinite" path="M134 66C134 148 300 172 380 172"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.82;1" dur="3.2s" begin="-1.07s" repeatCount="indefinite"/></circle><circle r="3" fill="#3D7FB8"><animateMotion dur="3.2s" begin="-2.14s" repeatCount="indefinite" path="M134 66C134 148 300 172 380 172"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.82;1" dur="3.2s" begin="-2.14s" repeatCount="indefinite"/></circle><circle r="3" fill="#8A6BC0"><animateMotion dur="3.2s" begin="-0.40s" repeatCount="indefinite" path="M338 66C338 122 410 118 410 158"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.82;1" dur="3.2s" begin="-0.40s" repeatCount="indefinite"/></circle><circle r="3" fill="#8A6BC0"><animateMotion dur="3.2s" begin="-1.47s" repeatCount="indefinite" path="M338 66C338 122 410 118 410 158"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.82;1" dur="3.2s" begin="-1.47s" repeatCount="indefinite"/></circle><circle r="3" fill="#8A6BC0"><animateMotion dur="3.2s" begin="-2.54s" repeatCount="indefinite" path="M338 66C338 122 410 118 410 158"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.82;1" dur="3.2s" begin="-2.54s" repeatCount="indefinite"/></circle><circle r="3" fill="#C0703A"><animateMotion dur="3.2s" begin="-0.80s" repeatCount="indefinite" path="M542 66C542 122 470 118 470 158"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.82;1" dur="3.2s" begin="-0.80s" repeatCount="indefinite"/></circle><circle r="3" fill="#C0703A"><animateMotion dur="3.2s" begin="-1.87s" repeatCount="indefinite" path="M542 66C542 122 470 118 470 158"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.82;1" dur="3.2s" begin="-1.87s" repeatCount="indefinite"/></circle><circle r="3" fill="#C0703A"><animateMotion dur="3.2s" begin="-2.94s" repeatCount="indefinite" path="M542 66C542 122 470 118 470 158"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.82;1" dur="3.2s" begin="-2.94s" repeatCount="indefinite"/></circle><circle r="3" fill="#2F8A5B"><animateMotion dur="3.2s" begin="-1.20s" repeatCount="indefinite" path="M746 66C746 148 580 172 500 172"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.82;1" dur="3.2s" begin="-1.20s" repeatCount="indefinite"/></circle><circle r="3" fill="#2F8A5B"><animateMotion dur="3.2s" begin="-2.27s" repeatCount="indefinite" path="M746 66C746 148 580 172 500 172"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.82;1" dur="3.2s" begin="-2.27s" repeatCount="indefinite"/></circle><circle r="3" fill="#2F8A5B"><animateMotion dur="3.2s" begin="-3.34s" repeatCount="indefinite" path="M746 66C746 148 580 172 500 172"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.82;1" dur="3.2s" begin="-3.34s" repeatCount="indefinite"/></circle></svg><div class="sdg-pill" data-in="1" style="left:40px;top:24px;width:188px"><span class="sdg-ring" style="color:#3D7FB8"></span>Project</div><div class="sdg-pill" data-in="1" style="left:244px;top:24px;width:188px"><span class="sdg-ring" style="color:#8A6BC0"></span>Project</div><div class="sdg-pill" data-in="1" style="left:448px;top:24px;width:188px"><span class="sdg-ring" style="color:#C0703A"></span>Project</div><div class="sdg-pill" data-in="1" style="left:652px;top:24px;width:188px"><span class="sdg-ring" style="color:#2F8A5B"></span>Project</div><span class="sdg-scope sdg-on-t" data-in="2" style="top:160px">In the MVP</span><span class="sdg-scope" data-in="3" style="top:188px">Had to wait</span><div class="sdg-hub" data-in="2" style="left:376px;top:152px;width:128px;height:56px">Program</div><div class="sdg-bin" data-in="3" style="left:40px;top:286px;width:800px;height:60px"><i class="sdg-br"></i><span class="sdg-lv">Portfolio</span><span class="sdg-st sdg-off"><i></i>Had to wait</span></div></div><div class="sdg-stage sdg-compact" hidden style="width:360px;height:350px"><svg class="sdg-lines" data-in="2" viewBox="0 0 360 350" width="360" height="350"><path d="M0 170H360" stroke="#ECECEA" stroke-width="1"/><g fill="none" stroke-width="1.2"><path d="M44 50C44 110 128 118 128 147" stroke="#3D7FB8" stroke-opacity=".28"/><path d="M136 50C136 100 164 110 164 147" stroke="#8A6BC0" stroke-opacity=".28"/><path d="M228 50C228 100 196 110 196 147" stroke="#C0703A" stroke-opacity=".28"/><path d="M320 50C320 110 232 118 232 147" stroke="#2F8A5B" stroke-opacity=".28"/></g><g fill="none" stroke="#CBCBC7" stroke-width="1.2" stroke-dasharray="2 4"><path d="M180 193V280"/><path d="M156 193C140 230 70 240 60 280"/><path d="M204 193C220 230 290 240 300 280"/></g><g fill="#D9D9D6"><circle cx="180" cy="232" r="2.4"/><circle cx="100" cy="247" r="2.4"/><circle cx="260" cy="247" r="2.4"/></g><circle r="3" fill="#3D7FB8"><animateMotion dur="2.6s" begin="-0.00s" repeatCount="indefinite" path="M44 50C44 110 128 118 128 147"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.82;1" dur="2.6s" begin="-0.00s" repeatCount="indefinite"/></circle><circle r="3" fill="#3D7FB8"><animateMotion dur="2.6s" begin="-1.07s" repeatCount="indefinite" path="M44 50C44 110 128 118 128 147"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.82;1" dur="2.6s" begin="-1.07s" repeatCount="indefinite"/></circle><circle r="3" fill="#3D7FB8"><animateMotion dur="2.6s" begin="-2.14s" repeatCount="indefinite" path="M44 50C44 110 128 118 128 147"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.82;1" dur="2.6s" begin="-2.14s" repeatCount="indefinite"/></circle><circle r="3" fill="#8A6BC0"><animateMotion dur="2.6s" begin="-0.40s" repeatCount="indefinite" path="M136 50C136 100 164 110 164 147"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.82;1" dur="2.6s" begin="-0.40s" repeatCount="indefinite"/></circle><circle r="3" fill="#8A6BC0"><animateMotion dur="2.6s" begin="-1.47s" repeatCount="indefinite" path="M136 50C136 100 164 110 164 147"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.82;1" dur="2.6s" begin="-1.47s" repeatCount="indefinite"/></circle><circle r="3" fill="#8A6BC0"><animateMotion dur="2.6s" begin="-2.54s" repeatCount="indefinite" path="M136 50C136 100 164 110 164 147"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.82;1" dur="2.6s" begin="-2.54s" repeatCount="indefinite"/></circle><circle r="3" fill="#C0703A"><animateMotion dur="2.6s" begin="-0.80s" repeatCount="indefinite" path="M228 50C228 100 196 110 196 147"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.82;1" dur="2.6s" begin="-0.80s" repeatCount="indefinite"/></circle><circle r="3" fill="#C0703A"><animateMotion dur="2.6s" begin="-1.87s" repeatCount="indefinite" path="M228 50C228 100 196 110 196 147"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.82;1" dur="2.6s" begin="-1.87s" repeatCount="indefinite"/></circle><circle r="3" fill="#C0703A"><animateMotion dur="2.6s" begin="-2.94s" repeatCount="indefinite" path="M228 50C228 100 196 110 196 147"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.82;1" dur="2.6s" begin="-2.94s" repeatCount="indefinite"/></circle><circle r="3" fill="#2F8A5B"><animateMotion dur="2.6s" begin="-1.20s" repeatCount="indefinite" path="M320 50C320 110 232 118 232 147"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.82;1" dur="2.6s" begin="-1.20s" repeatCount="indefinite"/></circle><circle r="3" fill="#2F8A5B"><animateMotion dur="2.6s" begin="-2.27s" repeatCount="indefinite" path="M320 50C320 110 232 118 232 147"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.82;1" dur="2.6s" begin="-2.27s" repeatCount="indefinite"/></circle><circle r="3" fill="#2F8A5B"><animateMotion dur="2.6s" begin="-3.34s" repeatCount="indefinite" path="M320 50C320 110 232 118 232 147"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.82;1" dur="2.6s" begin="-3.34s" repeatCount="indefinite"/></circle></svg><div class="sdg-pill sdg-pill-s" data-in="1" style="left:4px;top:16px;width:80px"><span class="sdg-ring" style="color:#3D7FB8"></span>Project</div><div class="sdg-pill sdg-pill-s" data-in="1" style="left:96px;top:16px;width:80px"><span class="sdg-ring" style="color:#8A6BC0"></span>Project</div><div class="sdg-pill sdg-pill-s" data-in="1" style="left:188px;top:16px;width:80px"><span class="sdg-ring" style="color:#C0703A"></span>Project</div><div class="sdg-pill sdg-pill-s" data-in="1" style="left:280px;top:16px;width:80px"><span class="sdg-ring" style="color:#2F8A5B"></span>Project</div><span class="sdg-scope sdg-on-t" data-in="2" style="top:153px">In the MVP</span><span class="sdg-scope" data-in="3" style="top:175px">Had to wait</span><div class="sdg-hub" data-in="2" style="left:120px;top:147px;width:120px;height:46px">Program</div><div class="sdg-bin" data-in="3" style="left:8px;top:280px;width:344px;height:60px"><i class="sdg-br"></i><span class="sdg-lv">Portfolio</span><span class="sdg-st sdg-off"><i></i>Had to wait</span></div></div></div></div><div data-name="Decision 2" class="sp-l" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:120px;gap:40px"><div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:20px"><div style="display:flex;gap:6px"><div style="display:flex;align-items:center;background:#FFFFFF;border:1px solid #E6E6E4;border-radius:999px;padding:3px 10px"><span style="font-family:Geist;font-size:12.5px;line-height:18px;font-weight:500;letter-spacing:0;color:#2A2A2A">Decision 2</span></div></div><h3 style="font-family:Geist;font-size:24px;line-height:32px;font-weight:600;letter-spacing:-0.02em;color:#171717;width:100%;max-width:640px">The framework builds the project</h3>
+<div class="split dec" style="display:flex;justify-content:space-between;align-items:flex-start"><div style="display:flex;flex-direction:column;gap:16px;width:100%;max-width:540px"><p style="font-family:Geist;font-size:17px;line-height:28px;letter-spacing:-0.011em;color:#525252">Every project started from a blank form of fourteen look-alike fields. But program managers don't invent their structure; they follow their customer's framework. A cleaner form still means typing every phase, and copying an old project carries over its dates and mistakes.</p><p style="font-family:Geist;font-size:17px;line-height:28px;letter-spacing:-0.011em;color:#525252">So the framework comes first, and a preview shows every phase, milestone and gate it will create. The user checks a plan instead of building one from memory.</p><p style="font-family:Geist;font-size:17px;line-height:28px;letter-spacing:-0.011em;color:#525252">There are three to choose from, because a supplier works to each car maker's process: APQP, VDA MLA for German car makers, or the customer's own gates. One fixed framework would only fit some of their projects.</p></div><div style="display:flex;flex-direction:column;gap:14px;width:100%;max-width:290px;background:#F7F4EE;border-radius:16px;padding:18px 20px 20px;box-sizing:border-box"><span class="tag8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A8792F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16"/><path d="M8 20h8"/><path d="M4 7h16"/><path d="M6 7 3 13.5a3 3 0 0 0 6 0Z"/><path d="M18 7l-3 6.5a3 3 0 0 0 6 0Z"/></svg>Trade-off</span><span style="font-family:Geist;font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#2A2A2A">Suppliers with their own in-house process still edit more.</span></div></div></div><div class="vis" data-name="Framework screen slot" style="position:relative;width:100%;max-width:1040px;aspect-ratio:1040/620;border-radius:20px"><div class="screen fit"><img src="/case-studies/ppm/assets/screens/01-framework-apqp-preview@1x.webp" srcset="/case-studies/ppm/assets/screens/01-framework-apqp-preview@1x.webp 1x, /case-studies/ppm/assets/screens/01-framework-apqp-preview@2x.webp 2x" width="1440" height="900" loading="lazy" decoding="async" alt="New project, step 1 of 3: APQP is selected, and a preview lists the 5 phases, 5 gates and 11 milestones it sets up."></div></div></div><div data-name="Decision 3" class="sp-l" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:120px;gap:40px"><div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:20px"><div style="display:flex;gap:6px"><div style="display:flex;align-items:center;background:#FFFFFF;border:1px solid #E6E6E4;border-radius:999px;padding:3px 10px"><span style="font-family:Geist;font-size:12.5px;line-height:18px;font-weight:500;letter-spacing:0;color:#2A2A2A">Decision 3</span></div></div><h3 style="font-family:Geist;font-size:24px;line-height:32px;font-weight:600;letter-spacing:-0.02em;color:#171717;width:100%;max-width:640px">Plan in time, not just in structure</h3>
+<div class="split dec" style="display:flex;justify-content:space-between;align-items:flex-start"><div style="display:flex;flex-direction:column;gap:16px;width:100%;max-width:540px"><p style="font-family:Geist;font-size:17px;line-height:28px;letter-spacing:-0.011em;color:#525252">A framework creates dozens of milestones over two to three years, and the plan has to land on SOP. Phase tabs would hide how the phases fit together. A full Gantt editor would turn a quick setup into a planning session.</p><p style="font-family:Geist;font-size:17px;line-height:28px;letter-spacing:-0.011em;color:#525252">So the work happens in a nested phase table: open a phase to see its milestones and gate, set timings, drag to reorder. For the big picture, a timeline shows the whole plan from kickoff to SOP, zoomable from two months to a year. Detail where you work, the overview when you ask for it.</p></div><div style="display:flex;flex-direction:column;gap:14px;width:100%;max-width:290px;background:#F7F4EE;border-radius:16px;padding:18px 20px 20px;box-sizing:border-box"><span class="tag8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A8792F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16"/><path d="M8 20h8"/><path d="M4 7h16"/><path d="M6 7 3 13.5a3 3 0 0 0 6 0Z"/><path d="M18 7l-3 6.5a3 3 0 0 0 6 0Z"/></svg>Trade-off</span><span style="font-family:Geist;font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#2A2A2A">The timeline isn't always in view, so the footer carries the one thing that must never hide: whether the plan lands on SOP.</span></div></div></div><div class="vis" data-name="Plan screen slot" data-full="/case-studies/ppm/assets/screens/07-plan-nested-phase@2x.webp" data-alt="New project, step 3 of 3: the timeline runs from kickoff on 30 Nov 2026 to SOP on 1 May 2028, and phase 3 is open in the table below with its milestones and gate." style="position:relative;width:100%;max-width:1040px;aspect-ratio:1040/620;border-radius:20px;flex-shrink:0"><div class="pl pl-back"><img src="/case-studies/ppm/assets/screens/07a-plan-timeline@1x.webp" srcset="/case-studies/ppm/assets/screens/07a-plan-timeline@1x.webp 1x, /case-studies/ppm/assets/screens/07a-plan-timeline@2x.webp 2x" width="1440" height="900" loading="lazy" decoding="async" alt="New project, step 3 of 3: a timeline runs from kickoff on 30 Nov 2026 to SOP on 1 May 2028, with phase 3 selected."></div><div class="pl pl-front"><img src="/case-studies/ppm/assets/screens/07b-plan-phase-table@1x.webp" srcset="/case-studies/ppm/assets/screens/07b-plan-phase-table@1x.webp 1x, /case-studies/ppm/assets/screens/07b-plan-phase-table@2x.webp 2x" width="1152" height="543" loading="lazy" decoding="async" alt="The phase table below it: phase 3 is open, showing its three milestones and the Process sign-off gate."></div></div></div><div data-name="Decision 4" class="sp-l" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:120px;gap:40px"><div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:20px"><div style="display:flex;gap:6px"><div style="display:flex;align-items:center;background:#FFFFFF;border:1px solid #E6E6E4;border-radius:999px;padding:3px 10px"><span style="font-family:Geist;font-size:12.5px;line-height:18px;font-weight:500;letter-spacing:0;color:#2A2A2A">Decision 4</span></div><div style="display:flex;align-items:center;background:#FFFFFF;border:1px solid #E6E6E4;border-radius:999px;padding:3px 10px"><span style="font-family:Geist;font-size:12.5px;line-height:18px;font-weight:500;letter-spacing:0;color:#4F6B2E">The turning point</span></div></div><h3 style="font-family:Geist;font-size:24px;line-height:32px;font-weight:600;letter-spacing:-0.02em;color:#171717;width:100%;max-width:640px">The dashboard had to show health, not data</h3>
+<div class="split dec" style="display:flex;justify-content:space-between;align-items:flex-start"><div style="display:flex;flex-direction:column;gap:16px;width:100%;max-width:540px"><p style="font-family:Geist;font-size:17px;line-height:28px;letter-spacing:-0.011em;color:#525252"><span style='color:#171717;font-weight:500'>V1, a table.</span> The familiar pattern, close to the Excel sheets program managers already used, with every detail visible without opening a project. But you had to read every row to find trouble.</p><p style="font-family:Geist;font-size:17px;line-height:28px;letter-spacing:-0.011em;color:#525252"><span style='color:#171717;font-weight:500'>V2, a KPI band on top.</span> Overall health came first, at a glance. But the band said something was wrong, not where.</p><p style="font-family:Geist;font-size:17px;line-height:28px;letter-spacing:-0.011em;color:#525252"><span style='color:#171717;font-weight:500'>V3, two views for two jobs.</span> Most days a program manager wants a quick glance; some days, a close inspection. So the KPI band leads, cards show each project's phase, progress and risk, and one click switches to a table with the detail: budget variance, overdue tasks, SOP. Overview first, detail on demand. Each KPI tile also filters the projects, so “Needs attention: 7” takes you straight to those seven.</p></div><div style="display:flex;flex-direction:column;gap:14px;width:100%;max-width:290px;background:#F7F4EE;border-radius:16px;padding:18px 20px 20px;box-sizing:border-box"><span class="tag8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A8792F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16"/><path d="M8 20h8"/><path d="M4 7h16"/><path d="M6 7 3 13.5a3 3 0 0 0 6 0Z"/><path d="M18 7l-3 6.5a3 3 0 0 0 6 0Z"/></svg>Trade-off</span><span style="font-family:Geist;font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#2A2A2A">Two views of the same data meant every filter, sort and status had to behave the same in both, which is more design and build work for one screen.</span></div></div></div><div style="display:flex;flex-direction:column;gap:56px;align-items:center;width:100%"><div class="duo" style="display:flex;gap:16px;width:100%;max-width:1040px"><div style="display:flex;flex-direction:column;gap:14px;width:100%;max-width:512px"><div class="vis" style="position:relative;width:100%;max-width:512px;aspect-ratio:336/210;border-radius:20px;"><div class="shot"><img src="/case-studies/ppm/assets/screens/02-v1-table@1x.webp" srcset="/case-studies/ppm/assets/screens/02-v1-table@1x.webp 1x, /case-studies/ppm/assets/screens/02-v1-table@2x.webp 2x" width="1440" height="900" loading="lazy" decoding="async" alt="V1: a projects table with 13 columns, sorted by project code, with status as plain text."></div></div><div style="display:flex;flex-direction:column;gap:2px"><span style="font-family:Geist;font-size:14px;line-height:20px;font-weight:500;color:#8A8A8A">V1 · A table</span><span style="font-family:Geist;font-size:14px;line-height:22px;letter-spacing:-0.006em;color:#8A8A8A">Familiar, but you read every row to find trouble.</span></div></div><div style="display:flex;flex-direction:column;gap:14px;width:100%;max-width:512px"><div class="vis" style="position:relative;width:100%;max-width:512px;aspect-ratio:336/210;border-radius:20px;"><div class="shot"><img src="/case-studies/ppm/assets/screens/03-v2-kpi-band@1x.webp" srcset="/case-studies/ppm/assets/screens/03-v2-kpi-band@1x.webp 1x, /case-studies/ppm/assets/screens/03-v2-kpi-band@2x.webp 2x" width="1440" height="900" loading="lazy" decoding="async" alt="V2: a neutral KPI band above the projects table, showing active projects, milestones on time and projects at risk."></div></div><div style="display:flex;flex-direction:column;gap:2px"><span style="font-family:Geist;font-size:14px;line-height:20px;font-weight:500;color:#8A8A8A">V2 · KPI band on top</span><span style="font-family:Geist;font-size:14px;line-height:22px;letter-spacing:-0.006em;color:#8A8A8A">Said something was wrong, not where.</span></div></div></div><div style="display:flex;flex-direction:column;gap:14px;width:100%;max-width:1040px"><div class="vis" data-name="Final dashboard slot" style="position:relative;width:100%;max-width:1040px;aspect-ratio:1040/620;border-radius:20px;flex-shrink:0"><div class="shot big"><img src="/case-studies/ppm/assets/screens/05-dashboard-table@1x.webp" srcset="/case-studies/ppm/assets/screens/05-dashboard-table@1x.webp 1x, /case-studies/ppm/assets/screens/05-dashboard-table@2x.webp 2x" width="1440" height="900" loading="lazy" decoding="async" alt="V3: the final dashboard in table view, with all four KPI tiles on top (needs attention, milestone adherence, overdue tasks, budget variance) and each project's health and reason, next gate, phase progress, overdue tasks, budget and SOP."></div></div><div style="display:flex;flex-direction:column;gap:2px"><span style="font-family:Geist;font-size:14px;line-height:20px;font-weight:500;color:#171717">V3 · KPI band, cards and a table toggle</span><span style="font-family:Geist;font-size:14px;line-height:22px;letter-spacing:-0.006em;color:#8A8A8A">Overview first, detail on demand.</span></div></div></div></div><div data-name="Final design" class="sp-xl" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:140px;gap:48px"><div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:16px"><span style="font-family:Geist;font-size:16px;line-height:24px;font-weight:600;letter-spacing:-0.01em;color:#171717">Final design</span><h2 style="font-family:Geist;font-size:28px;line-height:36px;font-weight:600;letter-spacing:-0.025em;color:#171717;width:100%;max-width:680px">Set up a project in three steps, then see every project's health at once</h2></div>
+<div style="display:flex;flex-direction:column;gap:64px;align-items:center;width:100%"><div style="display:flex;flex-direction:column;gap:14px;width:100%;max-width:1040px"><div class="vis" data-name="Final framework slot" style="position:relative;width:100%;max-width:1040px;aspect-ratio:1040/640;border-radius:20px;flex-shrink:0"><div class="screen"><video src="/case-studies/ppm/assets/video/new-project-apqp.mp4?v=2" poster="/case-studies/ppm/assets/video/new-project-apqp-poster.webp" width="1920" height="1148" muted loop playsinline preload="none" data-inview disablepictureinpicture disableremoteplayback aria-label="From the projects dashboard, New project opens with APQP picked, then the details step is filled in: Front door panel for Ford F-132 in Detroit, owner, kickoff, SOP and budget, with the project duration worked out as 109 weeks."></video></div></div><div style="display:flex;gap:10px;align-items:flex-start;width:100%;max-width:1040px"><div style="width:22px;height:22px;border-radius:999px;background:#F2F2F0;display:flex;align-items:center;justify-content:center;flex-shrink:0"><span style="font-family:Geist;font-size:12px;line-height:14px;font-weight:600;color:#525252">1</span></div><span style="font-family:Geist;font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#6B6B6B">Pick APQP and see what it sets up before anything is created.</span></div></div><div style="display:flex;flex-direction:column;gap:14px;width:100%;max-width:1040px"><div class="vis" data-name="Plan video slot" style="position:relative;width:100%;max-width:1040px;aspect-ratio:1040/640;border-radius:20px;flex-shrink:0"><div class="screen"><video src="/case-studies/ppm/assets/video/plan-phases.mp4" poster="/case-studies/ppm/assets/video/plan-phases-poster.webp" width="2904" height="1734" muted loop playsinline preload="none" data-inview disablepictureinpicture disableremoteplayback aria-label="On the Plan step, phases are adjusted and one is added, the plan still ends on SOP, and Create project returns to the dashboard with the new project created and its owner notified."></video></div></div><div style="display:flex;gap:10px;align-items:flex-start;width:100%;max-width:1040px"><div style="width:22px;height:22px;border-radius:999px;background:#F2F2F0;display:flex;align-items:center;justify-content:center;flex-shrink:0"><span style="font-family:Geist;font-size:12px;line-height:14px;font-weight:600;color:#525252">2</span></div><span style="font-family:Geist;font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#6B6B6B">The plan lands on SOP, and the footer says so.</span></div></div><div class="duo" style="display:flex;gap:16px;width:100%;max-width:1040px"><div style="display:flex;flex-direction:column;gap:14px;width:100%;max-width:512px"><div class="vis" style="position:relative;width:100%;max-width:512px;aspect-ratio:3/2;border-radius:20px;flex-shrink:0"><div class="shot mid"><img src="/case-studies/ppm/assets/screens/06-dashboard-cards@1x.webp" srcset="/case-studies/ppm/assets/screens/06-dashboard-cards@1x.webp 1x, /case-studies/ppm/assets/screens/06-dashboard-cards@2x.webp 2x" width="1440" height="900" loading="lazy" decoding="async" alt="The final dashboard in cards view: KPI tiles on top, and a card per project with its health, phase progress, next gate and owner."></div></div><div style="display:flex;gap:10px;align-items:flex-start;width:100%;max-width:512px"><div style="width:22px;height:22px;border-radius:999px;background:#F2F2F0;display:flex;align-items:center;justify-content:center;flex-shrink:0"><span style="font-family:Geist;font-size:12px;line-height:14px;font-weight:600;color:#525252">3</span></div><span style="font-family:Geist;font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#6B6B6B">The KPI band says whether anything is wrong. The cards say where.</span></div></div><div style="display:flex;flex-direction:column;gap:14px;width:100%;max-width:512px"><div class="vis" style="position:relative;width:100%;max-width:512px;aspect-ratio:3/2;border-radius:20px;flex-shrink:0"><div class="shot mid"><img src="/case-studies/ppm/assets/screens/05-dashboard-table@1x.webp" srcset="/case-studies/ppm/assets/screens/05-dashboard-table@1x.webp 1x, /case-studies/ppm/assets/screens/05-dashboard-table@2x.webp 2x" width="1440" height="900" loading="lazy" decoding="async" alt="The same projects in table view, with the reason behind each status, next gate, phase progress, overdue tasks, budget and SOP."></div></div><div style="display:flex;gap:10px;align-items:flex-start;width:100%;max-width:512px"><div style="width:22px;height:22px;border-radius:999px;background:#F2F2F0;display:flex;align-items:center;justify-content:center;flex-shrink:0"><span style="font-family:Geist;font-size:12px;line-height:14px;font-weight:600;color:#525252">4</span></div><span style="font-family:Geist;font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#6B6B6B">Same projects, same filter, with the reason behind each status.</span></div></div></div></div>
+</div><div data-name="Outcome" class="sp-xl" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:140px"><div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:16px"><span style="font-family:Geist;font-size:16px;line-height:24px;font-weight:600;letter-spacing:-0.01em;color:#171717">Outcome</span><h2 style="font-family:Geist;font-size:28px;line-height:36px;font-weight:600;letter-spacing:-0.025em;color:#171717">Approved, handed off, never launched</h2>
+<p style="font-family:Geist;font-size:17px;line-height:28px;letter-spacing:-0.011em;color:#525252;width:100%;max-width:640px;padding-top:8px">We finished on schedule despite a CEO change mid-project. The new CEO had other priorities, and the MVP was never built. Next time I'd put one thin slice of the front door into the MVP, like a won quote becoming a new project, so leadership could see why it mattered.</p>
+<div class="ocols"><div class="ocol"><span class="oic" style="color:#3D7FB8"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 10.5-4"/><path d="m15 19 2 2 4-4"/></svg></span><span class="ot">Expert review</span><p>Two automotive program management experts tested our first prototype. Their feedback reshaped the information architecture and both flows, and with the final designs they could set up projects on their own.</p></div><div class="ocol"><span class="oic" style="color:#8A6BC0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1"/><path d="M16 4.1a4 4 0 0 1 0 7.8"/><path d="M22 21v-1a6 6 0 0 0-4-5.6"/></svg></span><span class="ot">Stakeholder review</span><p>The COO reviewed the work every week, joined by some of the client's own program managers, and approved the direction and scope.</p></div><div class="ocol"><span class="oic" style="color:#2F8A5B"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8"/><path d="M8 13h5"/></svg></span><span class="ot">Prototype feedback</span><p>The creation flow felt intuitive and easy to use, and the dashboard immediately useful.</p></div></div>
+<div class="measure"><span class="measure-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/><path d="M16 8h4v4"/></svg></span><p>Had it launched, I'd watch <mark>active customers over two quarters</mark>, and <mark>how many generated milestones people delete</mark>.</p></div></div></div><div data-name="Takeaways" class="sp-xl" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:140px"><div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:24px"><span style="font-family:Geist;font-size:16px;line-height:24px;font-weight:600;letter-spacing:-0.01em;color:#171717">Takeaways</span><div class="tk"><div class="tk-c tk-sky"><span class="tk-n">01</span><span class="tk-t">Learning the workflow was the design work.</span><p>Once we understood how car makers plan, the blank form had an obvious replacement: the framework itself.</p></div><div class="tk-c tk-rose"><span class="tk-n">02</span><span class="tk-t">The prototype was our best research tool.</span><p>In six weeks we couldn't study everything first, so we built early and let the experts correct us.</p></div><div class="tk-c tk-sand"><span class="tk-n">03</span><span class="tk-t">Plan the MVP around what everything else is built from.</span><p>Projects first, because programs and portfolios roll up from them.</p></div></div></div></div><div data-name="CTA" class="sp-xxl" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:160px;gap:16px">
+<div class="cta-box" style="display:flex;justify-content:space-between;align-items:flex-end;width:100%;max-width:880px;background:#F7F7F5;border-radius:24px;padding:40px;box-sizing:border-box"><div style="display:flex;flex-direction:column;gap:10px;width:100%;max-width:460px"><span style="font-family:Geist;font-size:28px;line-height:36px;font-weight:600;letter-spacing:-0.025em;color:#171717">Want the full story?</span><span style="font-family:Geist;font-size:17px;line-height:28px;letter-spacing:-0.011em;color:#6B6B6B">I walk through the research, the iterations and the trade-offs in a 30-minute call.</span></div>
+<div class="cta-btns" style="display:flex;gap:8px"><div class="press" style="display:flex;background:#171717;border-radius:999px;padding:12px 20px"><span style="font-family:Geist;font-size:15px;line-height:20px;font-weight:500;color:#FFFFFF">Email me</span></div><div class="press" style="display:flex;background:#FFFFFF;border-radius:999px;padding:12px 20px;box-shadow:0 0 0 1px rgba(0,0,0,0.06)"><span style="font-family:Geist;font-size:15px;line-height:20px;font-weight:500;color:#171717">Resume</span></div></div></div>
+<div class="press press-card next" style="display:flex;justify-content:space-between;align-items:center;width:100%;max-width:880px;border-radius:24px;padding:12px 24px 12px 12px;box-sizing:border-box;box-shadow:0 0 0 1px #EDEDEB"><div class="next-in" style="display:flex;gap:20px;align-items:center"><div class="vis card-media" style="width:160px;height:100px;border-radius:14px;display:flex;align-items:center;justify-content:center"><span style="font-family:Geist;font-size:12px;line-height:16px;font-weight:500;color:#8A8A8A">Card media</span></div><div style="display:flex;flex-direction:column;gap:4px"><span style="font-family:Geist;font-size:14px;line-height:20px;font-weight:500;color:#8A8A8A">Next case study</span><span style="font-family:Geist;font-size:18px;line-height:26px;font-weight:600;letter-spacing:-0.015em;color:#171717">Making complex pharma pricing decisions easier to evaluate</span></div></div><span style="font-family:Geist;font-size:20px;line-height:24px;color:#171717">→</span></div></div><div data-name="Footer" class="sp-l" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:120px;padding-bottom:40px"><div class="foot" style="display:flex;justify-content:space-between;align-items:center;width:100%;max-width:1344px;border-top:1px solid #EDEDEB;padding-top:24px"><span style="font-family:Geist;font-size:14px;line-height:20px;color:#8A8A8A">© 2026 Athul Krishna</span><div style="display:flex;gap:24px"><span style="font-family:Geist;font-size:14px;line-height:20px;color:#525252">Email</span><span style="font-family:Geist;font-size:14px;line-height:20px;color:#525252">LinkedIn</span><span style="font-family:Geist;font-size:14px;line-height:20px;color:#525252">Medium</span><span style="font-family:Geist;font-size:14px;line-height:20px;color:#525252">Behance</span></div></div></div></main>
+<script>
+/* Section nav: dashes on the left, the current section is the long dark one */
+(function(){
+  const nav=document.getElementById('nav');
+  const S=[["Overview","Intro"],["Problem","The problem"],["Our bet","Our bet"],["How we worked","How we worked"],["Key decisions","Key decisions label"],["Final design","Final design"],["Outcome","Outcome"],["Takeaways","Takeaways"]]
+    .map(([l,n])=>[l,document.querySelector('.board [data-name="'+n+'"]')]).filter(x=>x[1]);
+  const still=matchMedia('(prefers-reduced-motion: reduce)');
+  S.forEach(([l,el])=>{const a=document.createElement('a');a.href='#';a.setAttribute('aria-label',l);
+    a.innerHTML='<span class="ln"></span><span class="lb">'+l+'</span>';
+    a.onclick=e=>{e.preventDefault();window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-40,behavior:still.matches?'auto':'smooth'});};
+    nav.appendChild(a);});
+  const links=[...nav.querySelectorAll('a')];let raf=0;
+  function spy(){raf=0;let cur=0;const vh=window.innerHeight;
+    S.forEach(([l,el],i)=>{if(el.getBoundingClientRect().top<vh*0.4)cur=i;});
+    links.forEach((a,i)=>{a.classList.toggle('on',i===cur);if(i===cur)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});
+    nav.classList.toggle('show',S[0][1].getBoundingClientRect().top<vh*0.6);}
+  const go=()=>{if(!raf)raf=requestAnimationFrame(spy);};
+  window.addEventListener('scroll',go,{passive:true});window.addEventListener('resize',go);spy();
+})();
+
+/* Problem statement: words fill in as it scrolls up; Excel turns green and its logo pops in */
+(function(){const p=document.querySelector('.board .reveal');if(!p)return;
+  const ws=[...p.querySelectorAll('.rw')],N=ws.length,from=[217,217,214];
+  const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const to=ws.map(w=>hex(w.dataset.to));
+  const xi=ws.findIndex(w=>w.classList.contains('xl-word'));
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;let raf=0;
+  function draw(){raf=0;
+    const r=p.getBoundingClientRect(),vh=window.innerHeight;
+    let t=still?1:(vh*0.88-r.top)/(vh*0.58);t=Math.max(0,Math.min(1,t));
+    const f=t*(N+2);
+    ws.forEach((w,i)=>{const k=Math.max(0,Math.min(1,f-i)),c=from.map((v,j)=>Math.round(v+(to[i][j]-v)*k));w.style.color='rgb('+c+')';});
+    p.classList.toggle('xl-on',f-xi>0.6);}
+  const go=()=>{if(!raf)raf=requestAnimationFrame(draw);};
+  window.addEventListener('scroll',go,{passive:true});window.addEventListener('resize',go);draw();})();
+
+/* No white top fade over the grey band while at the very top */
+(function(){const f=document.querySelector('.fade.top');if(!f)return;const t=()=>f.classList.toggle('at-top',window.scrollY<24);window.addEventListener('scroll',t,{passive:true});t();})();
+/* Decision 1 scope diagram: fit to width (a compact layout under 640px), enter once, run the dots only while in view and only for a few loops */
+(function(){const root=document.querySelector('.sdg');if(!root)return;
+  const wide=root.querySelector('.sdg-wide'),comp=root.querySelector('.sdg-compact');
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const svgs=[wide,comp].map(s=>s.querySelector('svg'));
+  svgs.forEach(g=>{g.pauseAnimations();g.setCurrentTime(1.4);});
+  if(!still)root.classList.add('pre');
+  let active=null,inView=false,timer=0;
+  const run=()=>{if(still||!active)return;const g=active.querySelector('svg');g.unpauseAnimations();clearTimeout(timer);timer=setTimeout(()=>g.pauseAnimations(),9600);};
+  const stop=()=>{clearTimeout(timer);svgs.forEach(g=>g.pauseAnimations());};
+  function layout(){const w=root.clientWidth,small=w<640,st=small?comp:wide,W=small?360:880,H=small?350:360,s=small?Math.min(1,w/W):w/W;
+    wide.hidden=small;comp.hidden=!small;
+    st.style.transform='scale('+s+')';st.style.left=small?Math.max(0,(w-W*s)/2)+'px':'0';root.style.height=Math.round(H*s)+'px';
+    if(active!==st){stop();active=st;if(inView)run();}}
+  new ResizeObserver(layout).observe(root);layout();
+  new IntersectionObserver(es=>es.forEach(e=>{inView=e.isIntersecting;if(inView){root.classList.add('play');run();}else stop();}),{threshold:.35}).observe(root);
+})();
+
+</script>
+<script>
+/* Expand any screen frame into a full-screen viewer. Frames in the same section step with the arrows. */
+(function(){
+  const frames=[...document.querySelectorAll('.vis')].filter(v=>v.querySelector('img'));
+  if(!frames.length) return;
+  const ico={
+    expand:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>',
+    close:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+    prev:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>',
+    next:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>'
+  };
+  frames.forEach(v=>{
+    const img=v.querySelector('img');
+    const two=(img.getAttribute('srcset')||'').match(/(\S+)\s+2x/);
+    v._full=v.dataset.full||(two&&two[1])||img.getAttribute('src');
+    v._alt=v.dataset.alt||img.alt||'';
+    const sec=v.parentElement.closest('[data-name]');
+    v._group=sec?sec.dataset.name:'';
+    v.classList.add('zoomable');
+    const b=document.createElement('button');
+    b.type='button';b.className='vis-x';b.setAttribute('aria-label','View full screen');b.innerHTML=ico.expand;
+    v.appendChild(b);
+    v.addEventListener('click',()=>open(v));
+  });
+  const small=()=>frames.forEach(v=>v.classList.toggle('vis-sm',v.clientWidth<420));
+  small();addEventListener('resize',small);
+
+  const lb=document.createElement('div');
+  lb.className='vw';lb.hidden=true;lb.setAttribute('role','dialog');lb.setAttribute('aria-modal','true');lb.setAttribute('aria-label','Screen viewer');
+  lb.innerHTML='<img class="vw-img" alt=""><button type="button" class="vw-close" aria-label="Close">'+ico.close+'</button>'
+    +'<div class="vw-bar"><button type="button" class="vw-prev" aria-label="Previous screen">'+ico.prev+'</button><span class="vw-count" aria-live="polite"></span><button type="button" class="vw-next" aria-label="Next screen">'+ico.next+'</button></div>';
+  document.body.appendChild(lb);
+  const im=lb.querySelector('.vw-img'),bar=lb.querySelector('.vw-bar'),cnt=lb.querySelector('.vw-count'),
+        bPrev=lb.querySelector('.vw-prev'),bNext=lb.querySelector('.vw-next'),bClose=lb.querySelector('.vw-close');
+  let group=[],i=0,last=null,timer=0;
+
+  function show(n,fade){
+    i=n;const f=group[i];
+    const set=()=>{im.src=f._full;im.alt=f._alt;};
+    if(fade){im.classList.add('swap');setTimeout(()=>{set();im.decode().catch(()=>{}).then(()=>im.classList.remove('swap'));},120);}else set();
+    bar.hidden=group.length<2;cnt.textContent=(i+1)+' / '+group.length;
+    bPrev.disabled=i===0;bNext.disabled=i===group.length-1;
+    const nx=group[i+1];if(nx){const p=new Image();p.src=nx._full;}
+  }
+  function open(v){
+    group=frames.filter(f=>f._group===v._group);
+    last=document.activeElement;clearTimeout(timer);
+    show(group.indexOf(v),false);
+    lb.hidden=false;document.documentElement.style.overflow='hidden';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>lb.classList.add('open')));
+    bClose.focus({preventScroll:true});
+  }
+  function close(){
+    lb.classList.remove('open');document.documentElement.style.overflow='';
+    timer=setTimeout(()=>{lb.hidden=true;im.removeAttribute('src');},240);
+    if(last&&last.focus) last.focus({preventScroll:true});
+  }
+  const step=d=>{const n=i+d;if(n>=0&&n<group.length) show(n,true);};
+  bClose.addEventListener('click',close);
+  bPrev.addEventListener('click',()=>step(-1));
+  bNext.addEventListener('click',()=>step(1));
+  lb.addEventListener('click',e=>{if(e.target===lb) close();});
+  document.addEventListener('keydown',e=>{
+    if(lb.hidden) return;
+    if(e.key==='Escape'){e.preventDefault();close();}
+    else if(e.key==='ArrowLeft'){e.preventDefault();step(-1);}
+    else if(e.key==='ArrowRight'){e.preventDefault();step(1);}
+    else if(e.key==='Tab'){
+      const t=[bClose,bPrev,bNext].filter(b=>!b.disabled&&!b.closest('[hidden]'));
+      const k=t.indexOf(document.activeElement);
+      e.preventDefault();t[(k+(e.shiftKey?-1:1)+t.length)%t.length].focus();
+    }
+  });
+})();
+</script>
+<script>
+/* Looping clips further down play only while near the viewport */
+(()=>{const vs=document.querySelectorAll('video[data-inview]');if(!vs.length)return;
+const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){v.preload='auto';v.play().catch(()=>{})}else v.pause()}),{rootMargin:'300px 0px'});
+vs.forEach(v=>io.observe(v))})();
+</script>
+</body></html>

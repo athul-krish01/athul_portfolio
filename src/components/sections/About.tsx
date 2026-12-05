@@ -33,7 +33,7 @@ import { DotGridSpotlight } from "@/components/ui/DotGridSpotlight";
  */
 export function About() {
   return (
-    <section className="pt-[60px] relative z-10 overflow-hidden rounded-tl-[20px] rounded-tr-[20px] frame:-mx-6">
+    <section id="about" className="pt-[60px] relative z-10 overflow-hidden rounded-tl-[20px] rounded-tr-[20px] frame:-mx-6">
       <div className="rounded-tl-[20px] rounded-tr-[20px] border-t border-b border-stroke lg:flex lg:min-h-[700px]">
         <div
           // items-start, or the flex default `stretch` overrides the profile

@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing grid case study · Athul Krishna</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:#FFFFFF;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden;font-family:Geist,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{font-weight:inherit;font-size:inherit}
+img,svg{max-width:100%}
+/* Glass edges while scrolling: a progressive blur over the content column only, feathered at the sides.
+   Each layer blurs a little more and covers a little less, so the blur deepens toward the edge with no seam.
+   The masks sit on the layers, never on the wrapper (a mask on the wrapper would stop the backdrop blur). */
+.fade{position:fixed;left:0;right:0;margin:0 auto;width:min(1120px,100%);height:84px;pointer-events:none;z-index:20;--side:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
+.fade.top{top:0}.fade.bot{bottom:0;height:72px}
+.fade i,.fade::after{position:absolute;inset:0;-webkit-mask-composite:source-in;mask-composite:intersect}
+.fade i:nth-child(1){-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px);--v:linear-gradient(var(--dir),#000 0%,#000 62%,transparent 100%)}
+.fade i:nth-child(2){-webkit-backdrop-filter:blur(2.5px);backdrop-filter:blur(2.5px);--v:linear-gradient(var(--dir),#000 0%,#000 42%,transparent 76%)}
+.fade i:nth-child(3){-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);--v:linear-gradient(var(--dir),#000 0%,#000 24%,transparent 54%)}
+.fade i:nth-child(4){-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);--v:linear-gradient(var(--dir),#000 0%,transparent 32%)}
+.fade::after{content:"";background:linear-gradient(var(--dir),rgba(255,255,255,.72),rgba(255,255,255,.28) 45%,rgba(255,255,255,0));--v:linear-gradient(#000,#000)}
+.fade i,.fade::after{-webkit-mask-image:var(--v),var(--side);mask-image:var(--v),var(--side)}
+.fade.top{--dir:to bottom}.fade.bot{--dir:to top}
+@media (max-width:760px){.fade{--side:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);height:64px}.fade.bot{height:56px}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.fade::after{background:linear-gradient(var(--dir),#fff,rgba(255,255,255,0))}}
+.secnav{position:fixed;z-index:30;display:flex;flex-direction:column;gap:2px}
+.secnav a{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;height:22px;font-family:Geist,system-ui,sans-serif;font-size:14px;font-weight:500;letter-spacing:-0.01em}
+/* Section nav: dashes, labels show on hover with a mouse */
+#nav{left:44px;top:50%;transform:translateY(-50%);opacity:0;pointer-events:none;transition:opacity 200ms cubic-bezier(0.23,1,0.32,1)}
+#nav.show{opacity:1;pointer-events:auto}
+#nav .ln{width:12px;height:2px;border-radius:2px;background:#D4D4D4;transform-origin:left;transition:width 200ms cubic-bezier(0.23,1,0.32,1),background-color 200ms ease}
+#nav .lb{color:#A3A3A3;opacity:0;transform:translateX(-4px);transition:opacity 150ms ease-out,transform 150ms cubic-bezier(0.23,1,0.32,1),color 150ms ease}
+#nav a.on .ln{width:20px;background:#171717}
+#nav a.on .lb{color:#171717}
+#nav a:focus-visible .lb{opacity:1;transform:none;color:#171717}
+@media (hover:hover) and (pointer:fine){#nav:hover .lb{opacity:1;transform:none}#nav a:hover .lb{color:#171717}#nav a:hover .ln{background:#A3A3A3}#nav a.on:hover .ln{background:#171717}}
+@media (prefers-reduced-motion:reduce){#nav,#nav .ln,#nav .lb{transition:none}}
+/* problem statement, words fill in on scroll, Excel turns green and its logo pops in */
+.reveal{font-family:Geist,system-ui,sans-serif;font-size:36px;line-height:46px;font-weight:500;letter-spacing:-0.03em;color:#D9D9D6;width:100%;max-width:880px}
+.reveal .rw{color:#D9D9D6}
+.reveal .xl-tile{display:inline-block;position:relative;overflow:hidden;width:40px;height:40px;margin:0 3px 0 10px;vertical-align:-0.2em;border-radius:11px;background:#FFFFFF;box-shadow:0 0 0 1px #E6E6E4,0 6px 16px rgba(16,124,65,0.10);opacity:0;transform:scale(.6) rotate(-12deg);transition:opacity 200ms ease-out,transform 450ms cubic-bezier(.34,1.56,.64,1)}
+.reveal .xl-tile img{position:absolute;left:50%;top:50%;width:24px;height:auto;transform:translate(-50%,-50%)}
+.reveal.xl-on .xl-tile{opacity:1;transform:none}
+.reveal .xl-word{transition:text-shadow .4s ease}
+@media (prefers-reduced-motion:reduce){.reveal .xl-tile{opacity:1;transform:none}}
+/* At a glance, bento */
+.gl{font-family:Geist,system-ui,sans-serif}
+.gl p{margin:0}
+.gl-head{display:flex;align-items:center;padding-bottom:24px}
+.gl-title{font-family:Geist,system-ui,sans-serif;font-size:16px;line-height:24px;font-weight:600;letter-spacing:-0.01em;color:#171717}
+.gl-card{display:flex;flex-direction:column;border-radius:24px;padding:28px;box-sizing:border-box;min-width:0}
+.gl-lb{font-family:Geist,system-ui,sans-serif;font-size:14px;line-height:20px;font-weight:500;color:#8A8A8A}
+.gl-h{font-family:Geist,system-ui,sans-serif;font-size:22px;line-height:30px;font-weight:600;letter-spacing:-0.02em;color:#171717;padding-top:14px}
+.gl-h2{font-family:Geist,system-ui,sans-serif;font-size:20px;line-height:28px;font-weight:500;letter-spacing:-0.015em;color:#171717;padding-top:14px}
+.gl-t{font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#6B6B6B;padding-top:10px}
+.gl-mute{color:#8A8A8A}
+.gl-num{font-family:Geist,system-ui,sans-serif;font-size:52px;line-height:56px;font-weight:600;letter-spacing:-0.045em;color:#171717;padding-top:14px}
+.gl-grey{background:#F5F5F3}.gl-sage{background:#F1F6E9}.gl-sand{background:#F7F4EE}.gl-mist{background:#F1F5F7}
+.gl-sage .gl-lb{color:#4F6B2E}.gl-sand .gl-lb{color:#7A5C2E}.gl-mist .gl-lb{color:#3E6274}
+/* Bento */
+.gl-bento{display:grid;grid-template-columns:1.12fr 1fr 1fr;grid-template-rows:auto auto;gap:10px}
+.gl-tall{grid-row:1/3}
+.gl-wide{grid-column:2/4}
+.gl-tall{overflow:hidden}
+.ka{position:relative;margin:auto -28px -28px;margin-top:auto;height:212px;flex-shrink:0}
+.ka-lines{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-width:1.2}
+.ka-lines path:nth-child(1){stroke:#DCE9CC}.ka-lines path:nth-child(2){stroke:#CFE0B8}.ka-lines path:nth-child(3){stroke:#BFD6A3}.ka-lines path:nth-child(4){stroke:#ACC98C}.ka-lines path:nth-child(5){stroke:#9BBE78}
+.ka-pick,.ka-plan{position:absolute;background:#FFFFFF;border-radius:12px;box-shadow:0 0 0 1px rgba(79,107,46,.08),0 10px 24px -8px rgba(60,80,35,.18)}
+.ka-pick{left:24px;top:22px;width:128px;padding:7px;display:flex;flex-direction:column;gap:3px;z-index:2}
+.ka-opt{display:flex;align-items:center;gap:7px;height:24px;padding:0 7px;border-radius:7px}
+.ka-opt b{font-family:Geist,system-ui,sans-serif;font-size:11.5px;line-height:14px;font-weight:500;color:#A3A3A3;letter-spacing:-0.005em}
+.ka-opt i{display:block;height:6px;border-radius:3px;background:#EDEDEA}
+.ka-radio{flex-shrink:0;width:10px;height:10px;border-radius:999px;box-shadow:inset 0 0 0 1.5px #D4D4D1}
+.ka-opt.on{background:#F1F6E9}.ka-opt.on b{color:#171717;font-weight:600}
+.ka-opt.on .ka-radio{box-shadow:inset 0 0 0 3px #4F6B2E;background:#FFFFFF}
+.ka-plan{right:20px;top:58px;width:176px;padding:11px 12px 10px;display:flex;flex-direction:column;gap:7px;z-index:1}
+.ka-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:2px}
+.ka-head i{display:block;height:6px;border-radius:3px;background:#E6E6E3}
+.ka-head .ka-sop{width:18px;background:#EDEDEA}
+.ka-row{display:flex;align-items:center;gap:8px;height:10px}
+.ka-lbl{display:block;flex-shrink:0;height:5px;border-radius:3px;background:#EDEDEA}
+.ka-track{position:relative;flex:1;height:8px}
+.ka-bar{position:absolute;top:0;height:8px;border-radius:999px}
+.ka-bar::after{content:"";position:absolute;right:-3px;top:50%;width:6px;height:6px;background:#4F6B2E;transform:translateY(-50%) rotate(45deg);border-radius:1.5px}
+.ka-foot{display:flex;align-items:center;justify-content:flex-end;gap:5px;padding-top:4px;border-top:1px solid #F0F0EE;margin-top:2px}
+.ka-foot b{font-family:Geist,system-ui,sans-serif;font-size:10.5px;line-height:14px;font-weight:600;color:#4F6B2E}
+.ka-ok{display:flex;align-items:center;justify-content:center;width:13px;height:13px;border-radius:999px;background:#5E8A3A}
+.ka-cursor{position:absolute;left:118px;top:42px;z-index:3;filter:drop-shadow(0 2px 3px rgba(0,0,0,.12))}
+/* Our bet (joined tinted cards), Outcome (open columns), Takeaways (outlined cards) */
+.tag8{display:inline-flex;align-self:flex-start;align-items:center;gap:5px;background:#FFFFFF;border-radius:7px;padding:3px 9px 3px 7px;font-family:Geist,system-ui,sans-serif;font-size:12.5px;line-height:18px;font-weight:500;color:#171717;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.tag8 svg{flex-shrink:0;width:13px;height:13px}
+.bet{display:flex;gap:6px}
+.bet-c{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:20px;padding:24px 24px 28px;border-radius:8px;box-sizing:border-box}
+.bet-c:first-child{border-radius:24px 8px 8px 24px}.bet-c:last-child{border-radius:8px 24px 24px 8px}
+.bet-c p{margin:0;font-family:Geist,system-ui,sans-serif;font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#2A2A2A}
+.bet-lav{background:#F5F3FB}.bet-mint{background:#EFF7F2}.bet-peach{background:#FCF3EC}
+.ocols{display:flex;padding-top:32px}
+.ocol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;padding:4px 32px 8px}
+.ocol:first-child{padding-left:0}.ocol:last-child{padding-right:0}
+.ocol+.ocol{border-left:1px solid #ECECEA}
+.oic{display:block;line-height:0}
+.ot{font-family:Geist,system-ui,sans-serif;font-size:18px;line-height:26px;font-weight:600;letter-spacing:-0.015em;color:#171717;padding-top:22px}
+.ocol p{margin:0;padding-top:8px;font-family:Geist,system-ui,sans-serif;font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#6B6B6B}
+.tk{display:flex;gap:14px}
+.tk-c{flex:1 1 0;min-width:0;display:flex;flex-direction:column;padding:26px 26px 30px;border-radius:20px;border:1px solid;box-sizing:border-box}
+.tk-n{font-family:Geist,system-ui,sans-serif;font-size:15px;line-height:20px;font-weight:500;font-variant-numeric:tabular-nums}
+.tk-t{font-family:Geist,system-ui,sans-serif;font-size:18px;line-height:26px;font-weight:500;letter-spacing:-0.015em;color:#171717;padding-top:18px}
+.tk-c p{margin:0;padding-top:10px;font-family:Geist,system-ui,sans-serif;font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#6B6B6B}
+.tk-sky{background:#F6FAFD;border-color:#E1ECF5}.tk-sky .tk-n{color:#3D7FB8}
+.tk-rose{background:#FDF6F7;border-color:#F3E1E4}.tk-rose .tk-n{color:#C25A6E}
+.tk-sand{background:#FCF9F2;border-color:#EFE6D2}.tk-sand .tk-n{color:#A87A2E}
+/* "Had it launched" line, a quiet callout so it isn't skimmed past */
+.measure{display:flex;gap:14px;align-items:flex-start;width:100%;max-width:880px;margin-top:40px;padding:20px 24px;box-sizing:border-box;border-radius:16px;background:linear-gradient(90deg,#F2F8F3 0%,rgba(242,248,243,0) 85%)}
+.measure-ic{flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:#FFFFFF;color:#2F8A5B;box-shadow:0 0 0 1px #E1EEE4;margin-top:0}
+.measure p{margin:0;font-family:Geist,system-ui,sans-serif;font-size:17px;line-height:28px;letter-spacing:-0.011em;color:#2A2A2A;max-width:640px}
+.measure mark{color:#171717;font-weight:500;background:linear-gradient(transparent 64%,#D6EBD9 64%,#D6EBD9 92%,transparent 92%);padding:0 1px}
+/* process strip, icon steps */
+.ps{list-style:none;display:flex;gap:6px;width:100%;max-width:880px;padding-top:32px}
+.ps-s{flex:1 1 0;min-width:0;display:flex;flex-direction:column;background:#F7F7F5;border-radius:8px;padding:16px 16px 18px;transition:transform 200ms cubic-bezier(0.23,1,0.32,1),background-color 200ms ease}
+.ps-s:first-child{border-radius:18px 8px 8px 18px}.ps-s:last-child{border-radius:8px 18px 18px 8px;background:#F1F6E9}
+@media (hover:hover) and (pointer:fine){.ps-s:hover{transform:translateY(-2px);background:#F2F2EF}.ps-s:last-child:hover{background:#EAF2DF}}
+.ps-top{display:flex;justify-content:space-between;align-items:flex-start}
+.ps-ic{line-height:0}
+.ps-n{font-family:Geist,system-ui,sans-serif;font-size:12.5px;line-height:18px;font-weight:500;color:#A3A3A3;font-variant-numeric:tabular-nums}
+.ps-nm{font-family:Geist,system-ui,sans-serif;font-size:15px;line-height:20px;font-weight:500;letter-spacing:-0.01em;color:#171717;padding-top:30px}
+.fade.top.at-top{opacity:0}
+.fade.top{transition:opacity 200ms ease}
+/* line breaking, press feedback */
+.board h1,.board h2,.board h3,.board .gl-h,.board .tk-t,.board .ot{text-wrap:balance}
+.board p{text-wrap:pretty}
+.board .press{cursor:pointer;transition:transform 160ms cubic-bezier(0.23,1,0.32,1)}
+.board .press:active{transform:scale(0.97)}
+.board .press-card:active{transform:scale(0.99)}
+
+
+/* Decision 1: scope diagram. Projects feed the program hub; colour stops at the scope line */
+.sdg{position:relative;width:100%;max-width:880px;height:360px}
+.sdg-stage{position:absolute;left:0;top:0;transform-origin:0 0;font-family:Geist,system-ui,sans-serif}
+.sdg-stage[hidden]{display:none}
+.sdg-stage>*{position:absolute}
+.sdg-lines{left:0;top:0;overflow:visible}
+.sdg-pill{height:42px;display:flex;align-items:center;justify-content:center;gap:9px;border-radius:999px;background:#fff;box-shadow:0 0 0 1px #ECECEA,0 8px 18px -12px rgba(0,0,0,.14);font-size:15px;line-height:20px;font-weight:500;color:#171717;letter-spacing:-0.01em}
+.sdg-pill-s{height:34px;gap:6px;font-size:13px;line-height:18px}
+.sdg-ring{width:10px;height:10px;border-radius:999px;box-shadow:0 0 0 1.5px currentColor;background:color-mix(in srgb,currentColor 22%,#fff)}
+.sdg-pill-s .sdg-ring{width:8px;height:8px}
+.sdg-hub{display:flex;align-items:center;justify-content:center;border-radius:14px;background:#fff;box-shadow:0 0 0 1px #E6E6E3,0 10px 24px -14px rgba(0,0,0,.18);font-size:16px;line-height:20px;font-weight:500;color:#8A8A8A}
+.sdg-bin{display:flex;align-items:center;justify-content:center;gap:10px;background-image:linear-gradient(#F0F0EE 1px,transparent 1px),linear-gradient(90deg,#F0F0EE 1px,transparent 1px);background-size:12px 12px;background-position:-1px -1px}
+.sdg-bin::before,.sdg-bin::after,.sdg-br::before,.sdg-br::after{content:"";position:absolute;width:10px;height:10px;border-color:#CFCFCB;border-style:solid}
+.sdg-bin::before{left:0;top:0;border-width:1px 0 0 1px}.sdg-bin::after{right:0;top:0;border-width:1px 1px 0 0}
+.sdg-br::before{left:0;bottom:0;border-width:0 0 1px 1px}.sdg-br::after{right:0;bottom:0;border-width:0 1px 1px 0}
+.sdg-br{position:absolute;inset:0}
+.sdg-lv{position:relative;font-size:16px;line-height:20px;font-weight:500;color:#8A8A8A;background:#fff;padding:2px 6px;border-radius:6px}
+.sdg-st{position:relative;display:inline-flex;align-items:center;gap:5px;border-radius:6px;padding:1px 7px 1px 6px;font-size:12px;line-height:18px;font-weight:500}
+.sdg-st i{width:6px;height:6px;border-radius:999px}
+.sdg-off{background:#fff;color:#8A8A8A;box-shadow:0 0 0 1px #E6E6E3}.sdg-off i{background:#C9C9C5}
+.sdg-scope{right:0;font-size:10.5px;line-height:14px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#A3A3A3}
+.sdg-on-t{color:#4F6B2E}
+@keyframes sdg-rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes sdg-fade{from{opacity:0}to{opacity:1}}
+.sdg.pre:not(.play) [data-in]{opacity:0}
+.sdg.play [data-in]{animation:sdg-rise 420ms cubic-bezier(0.23,1,0.32,1) both}
+.sdg.play svg[data-in]{animation-name:sdg-fade}
+.sdg.play [data-in="1"]{animation-delay:60ms}.sdg.play [data-in="2"]{animation-delay:180ms}.sdg.play [data-in="3"]{animation-delay:280ms}
+/* Visual frames: Glacier background, no grain. Drop a screen in as <img class="screen"> or <video class="screen">. */
+:root{--glacier:radial-gradient(65% 70% at 12% 12%,#D2E0F5 0%,rgba(210,224,245,0) 70%),radial-gradient(60% 70% at 90% 90%,#D4E8F3 0%,rgba(212,232,243,0) 70%),#E3ECF5}
+.vis{position:relative;isolation:isolate;overflow:hidden;background:var(--glacier);--ring:rgba(30,80,80,.08);--mock:0 2px 6px rgba(20,45,50,.04),0 16px 48px -8px rgba(20,45,50,.10),0 40px 100px -24px rgba(20,45,50,.12);--mock-sm:0 1px 3px rgba(20,45,50,.05),0 8px 24px -6px rgba(20,45,50,.12);--s1:rgba(30,80,80,.05);--s2:rgba(30,80,80,.10);--s3:rgba(30,80,80,.14)}
+.vis>.screen{position:absolute;left:7.7%;right:7.7%;top:9.4%;bottom:9.4%;width:auto;height:auto;object-fit:cover;object-position:top left;border-radius:12px;background:#fff;box-shadow:var(--mock)}
+.vis>.screen.fit{top:50%;bottom:auto;transform:translateY(-50%);overflow:hidden}
+.vis>.screen.fit>img{display:block;width:100%;height:auto}
+.vis .pin{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:999px;background:#171717;color:#fff;font:600 11px/20px Geist,sans-serif;text-align:center;box-shadow:0 0 0 3px rgba(255,255,255,.9),0 2px 6px rgba(30,80,80,.25)}
+.vis[data-name="Before visual slot"]>.screen{left:5%;right:5%}
+.vis[data-name="Framework screen slot"]>.screen{top:4.5%;bottom:4.5%;left:50%;right:auto;aspect-ratio:1440/900;transform:translateX(-50%)}
+.vis[data-name="Final framework slot"]>.screen{left:50%;right:auto;top:50%;bottom:auto;width:86.8%;aspect-ratio:1920/1148;transform:translate(-50%,-50%);overflow:hidden}
+.vis[data-name="Plan video slot"]>.screen{left:50%;right:auto;top:50%;bottom:auto;width:86.8%;aspect-ratio:2904/1734;transform:translate(-50%,-50%);overflow:hidden}
+.vis>.screen>video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.vis>.shot{position:absolute;left:3.5%;top:5.5%;width:220%;overflow:hidden;background:#fff;border-radius:6px;box-shadow:var(--mock-sm)}
+.vis>.shot.whole{width:180%}
+.vis>.shot.mid{left:50%;top:50%;width:88.9%;transform:translate(-50%,-50%);border-radius:8px}
+/* Expand button on each screen frame, and the full-screen viewer */
+.vis.zoomable{cursor:zoom-in}
+.vis-x{position:absolute;right:14px;bottom:14px;z-index:3;width:32px;height:32px;padding:0;border:0;border-radius:999px;display:grid;place-items:center;cursor:pointer;color:#525252;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 0 0 1px rgba(20,45,50,.06),0 2px 8px -2px rgba(20,45,50,.14);opacity:.8;transition:opacity .2s var(--ease-out),transform .2s var(--ease-out),background-color .2s,color .2s}
+.vis-sm>.vis-x{right:10px;bottom:10px;width:28px;height:28px}
+.vis:hover>.vis-x,.vis-x:focus-visible{opacity:1;background:#fff;color:#171717}
+.vis-x:active{transform:scale(.94)}
+.vis-x:focus-visible{outline:2px solid #171717;outline-offset:2px}
+.vw{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:72px 56px 112px;background:rgba(18,18,18,.94);opacity:0;transition:opacity .24s var(--ease-out)}
+.vw[hidden]{display:none}
+.vw.open{opacity:1}
+.vw-img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:12px;box-shadow:0 24px 80px -12px rgba(0,0,0,.5);transform:scale(.97);transition:transform .32s var(--ease-out),opacity .18s ease}
+.vw.open .vw-img{transform:none}
+.vw-img.swap{opacity:0}
+.vw button{padding:0;border:0;cursor:pointer;color:#fff;background:transparent;display:grid;place-items:center;transition:background-color .2s,opacity .2s,transform .2s var(--ease-out)}
+.vw button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.vw button:active{transform:scale(.94)}
+.vw-close{position:absolute;top:20px;right:20px;width:40px;height:40px;border-radius:999px;background:rgba(255,255,255,.1)!important}
+.vw-close:hover{background:rgba(255,255,255,.18)!important}
+.vw-bar{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:5px;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.vw-bar[hidden]{display:none}
+.vw-bar button{width:36px;height:36px;border-radius:999px}
+.vw-bar button:hover:not(:disabled){background:rgba(255,255,255,.1)}
+.vw-bar button:disabled{opacity:.3;cursor:default}
+.vw-count{min-width:60px;text-align:center;font:500 14px/20px Geist,sans-serif;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.72)}
+@media (max-width:760px){.vw{padding:64px 12px 96px}.vw-close{top:12px;right:12px}.vw-bar{bottom:20px}.vis-x{right:10px;bottom:10px;width:28px;height:28px}}
+@media (prefers-reduced-motion:reduce){.vw,.vw-img,.vis-x{transition:none}.vw-img{transform:none}}
+.vis>.shot.big{width:111%;border-radius:12px;box-shadow:var(--mock)}
+@media (max-width:760px){.vis>.shot.big{border-radius:6px}}
+.vis>.shot>img{display:block;width:100%;height:auto}
+.vis>.pl{position:absolute;display:block;overflow:hidden;background:#fff}
+.vis>.pl>img{display:block;width:100%;height:auto}
+.vis>.pl-back{left:4.5%;top:6.5%;width:66%;border-radius:12px;box-shadow:var(--mock)}
+.vis>.pl-front{right:4.5%;top:55.5%;width:54%;border-radius:7px;box-shadow:var(--mock)}
+@media (max-width:760px){.vis>.pl-back{border-radius:6px}.vis>.pl-front{border-radius:4px}}
+@media (max-width:760px){.vis[data-name="Framework screen slot"]>.screen{top:50%;bottom:auto;left:5%;right:5%;transform:translateY(-50%)}}
+@media (max-width:760px){.vis[data-name="Final framework slot"]>.screen,.vis[data-name="Plan video slot"]>.screen{width:90%}}
+@media (max-width:760px){.vis .pin{width:18px;height:18px;margin:-9px 0 0 -9px;line-height:18px;font-size:10px}}
+@media (max-width:760px){.vis>.screen{left:5%;right:5%;top:7%;bottom:7%;border-radius:8px}}
+/* Page frame: sections are full width, content columns are capped and keep a gutter */
+:root{--g:48px;--ease-out:cubic-bezier(0.23,1,0.32,1)}
+.board{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;background:#FFFFFF}
+.board>[data-name]{padding-left:var(--g);padding-right:var(--g)}
+.board>.hero-band{padding-left:0;padding-right:0}
+.hero-band>[data-name="Hero visual slot"]{width:calc(100% - 2*var(--g))!important}
+.hero-video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.facts>div{min-width:0}
+.cta-btns span{white-space:nowrap}
+.cta-btns{flex-wrap:wrap}
+.next-in{min-width:0}
+.next>span:last-child{flex-shrink:0;padding-left:16px}
+[style*="aspect-ratio"]>span{text-align:center;padding:0 16px}
+
+/* Load: the opening settles in once */
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hero-band>[data-name="Hero visual slot"]{animation:rise 600ms var(--ease-out) both}
+[data-name="Intro"] [data-name="Tags"]{animation:rise 500ms var(--ease-out) 80ms both}
+[data-name="Intro"] h1{animation:rise 500ms var(--ease-out) 130ms both}
+[data-name="Intro"] h1+p{animation:rise 500ms var(--ease-out) 180ms both}
+
+.secnav a:focus-visible{outline:2px solid #171717;outline-offset:4px;border-radius:4px}
+.press:focus-visible{outline:2px solid #171717;outline-offset:3px}
+@media (max-width:1180px){.secnav{display:none}}
+
+/* Tablet */
+@media (max-width:960px){
+  :root{--g:32px}
+  .sp-xl{padding-top:112px!important}.sp-xxl{padding-top:128px!important}.sp-l{padding-top:96px!important}
+  .split{flex-direction:column;gap:24px}
+  .split>*{max-width:none!important;width:100%!important}
+  .split.before>[data-name="Before visual slot"]{max-width:none!important}
+  .split.before>div:last-child{padding-top:0!important}
+  .split.dec>div:last-child{max-width:480px!important}
+  .gl-bento{grid-template-columns:1fr 1fr}
+  .gl-tall{grid-row:1/3;grid-column:1}
+  .gl-wide{grid-column:1/3}
+  .ps{display:grid;grid-template-columns:repeat(3,1fr)}
+  .ps-s,.ps-s:first-child,.ps-s:last-child{border-radius:8px}
+  .ps-s:first-child{border-top-left-radius:18px}.ps-s:nth-child(3){border-top-right-radius:18px}
+  .ps-s:nth-child(4){border-bottom-left-radius:18px}.ps-s:last-child{border-bottom-right-radius:18px}
+  .ps-nm{padding-top:22px}
+  .facts{flex-wrap:wrap}
+  .facts>div{flex:1 1 calc(50% - 3px)!important}
+  .cta-box{flex-direction:column;align-items:flex-start!important;gap:24px}
+  .cta-box>div:first-child{max-width:520px!important}
+}
+/* Small tablet and large phone */
+@media (max-width:760px){
+  .bet,.tk{flex-direction:column}
+  .bet-c,.bet-c:first-child,.bet-c:last-child{border-radius:8px}
+  .bet-c:first-child{border-radius:24px 24px 8px 8px}.bet-c:last-child{border-radius:8px 8px 24px 24px}
+  .tk{gap:10px}
+  .ocols{flex-direction:column;gap:28px;padding-top:28px}
+  .ocol,.ocol:first-child,.ocol:last-child{padding:0}
+  .ocol+.ocol{border-left:0;border-top:1px solid #ECECEA;padding-top:28px}
+  .ot{padding-top:16px}
+  .next-in{gap:16px!important}
+  .card-media{width:112px!important;height:70px!important;flex-shrink:0}
+}
+/* Phone */
+@media (max-width:600px){
+  :root{--g:20px}
+  .sp-xl{padding-top:88px!important}.sp-xxl{padding-top:104px!important}.sp-l{padding-top:72px!important}.sp-m{padding-top:48px!important}.sp-s{padding-top:32px!important}.sp-intro{padding-top:40px!important}
+  .hero-band{gap:28px!important;padding-bottom:40px!important}
+  .topbar{padding:16px 20px 0!important}
+  .topbar>div:last-child{gap:18px!important}
+  .hero-band>[data-name="Hero visual slot"]{border-radius:12px!important}
+  h1{font-size:30px!important;line-height:38px!important}
+  h2{font-size:24px!important;line-height:32px!important}
+  h3{font-size:21px!important;line-height:28px!important}
+  .board [style*="font-size:17px"]{font-size:16px!important;line-height:26px!important}
+  .board [style*="font-size:18px;line-height:30px"]{font-size:17px!important;line-height:28px!important}
+  .board .reveal{font-size:26px;line-height:35px}
+  .gl-h{font-size:20px;line-height:28px}.gl-h2{font-size:18px;line-height:26px}
+  .reveal .xl-tile{width:30px;height:30px;border-radius:9px;margin:0 2px 0 7px}
+  .reveal .xl-tile img{width:18px}
+  .measure p{font-size:16px;line-height:26px}
+  .measure{padding:16px 18px;background:linear-gradient(180deg,#F2F8F3 0%,rgba(242,248,243,0) 100%)}
+  .facts{display:grid!important;grid-template-columns:1fr 1fr;gap:6px!important}
+  .facts>div:nth-child(1){order:1}.facts>div:nth-child(4){order:2}
+  .facts>div:nth-child(2){order:3;grid-column:1/3}.facts>div:nth-child(3){order:4;grid-column:1/3}
+  .gl-bento{grid-template-columns:1fr}
+  .gl-tall,.gl-wide{grid-row:auto;grid-column:auto}
+  .gl-card{padding:24px;border-radius:20px}
+  .ka{margin:20px -24px -24px}
+  .gl-num{font-size:44px;line-height:48px}
+  .kpis{flex-direction:column}
+  .kpis>div{border-left:0!important;padding:22px 24px 24px!important}
+  .kpis>div+div{border-top:1px solid #E8E8E6}
+  .kpis [style*="font-size:36px"]{font-size:32px!important;line-height:36px!important}
+  .ps{grid-template-columns:repeat(2,1fr)}
+  .ps-s:nth-child(n){border-radius:8px}
+  .ps-s:first-child{border-top-left-radius:18px}.ps-s:nth-child(2){border-top-right-radius:18px}
+  .ps-s:nth-child(5){border-bottom-left-radius:18px}.ps-s:last-child{border-bottom-right-radius:18px}
+  .duo{flex-direction:column;gap:28px!important}
+  .duo>div{max-width:none!important}
+  [data-name="Decision 4"]>div:last-child,[data-name="Final design"]>div:last-child{gap:40px!important;width:100%}
+  [data-name="Final design"]{gap:32px!important}
+  [data-name^="Decision"]{gap:28px!important}
+  [style*="aspect-ratio"]{border-radius:14px!important}
+  [style*="aspect-ratio:1040/620"],[style*="aspect-ratio:1040/640"],[style*="aspect-ratio:880/360"]{aspect-ratio:4/3!important}
+  [style*="aspect-ratio"] span[style*="width:100%"]{padding:0 16px}
+  .cta-box{padding:28px 24px!important;border-radius:20px!important}
+  .cta-box span[style*="font-size:28px"]{font-size:24px!important;line-height:32px!important}
+  .next{padding:10px 18px 10px 10px!important;border-radius:20px!important}
+  .next [style*="font-size:18px"]{font-size:16px!important;line-height:22px!important}
+  .foot{flex-direction:column;align-items:flex-start!important;gap:14px}
+  .foot>div{flex-wrap:wrap;gap:18px!important}
+}
+@media (max-width:380px){
+  .card-media{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important}
+  .hero-band>[data-name="Hero visual slot"],[data-name="Intro"] [data-name="Tags"],[data-name="Intro"] h1,[data-name="Intro"] h1+p{animation:none}
+}
+
+/* ---- Pricing grid page: shared text styles as classes (same values as the PPM inline styles) ---- */
+.chip{display:flex;align-items:center;background:#FFFFFF;border:1px solid #E6E6E4;border-radius:999px;padding:3px 10px}
+.chip span{font-family:Geist;font-size:12.5px;line-height:18px;font-weight:500;letter-spacing:0;color:#2A2A2A}
+.sec-l{font-family:Geist;font-size:16px;line-height:24px;font-weight:600;letter-spacing:-0.01em;color:#171717}
+.h2{font-family:Geist;font-size:28px;line-height:36px;font-weight:600;letter-spacing:-0.025em;color:#171717;width:100%;max-width:640px}
+.h3{font-family:Geist;font-size:24px;line-height:32px;font-weight:600;letter-spacing:-0.02em;color:#171717;width:100%;max-width:640px}
+.p17{font-family:Geist;font-size:17px;line-height:28px;letter-spacing:-0.011em;color:#525252}
+.fact{display:flex;flex-direction:column;gap:6px;min-width:0;background:#F7F7F5;border-radius:14px;padding:16px 18px;box-sizing:border-box}
+.fact-l{font-family:Geist;font-size:14px;line-height:20px;font-weight:500;color:#8A8A8A}
+.fact-v{font-family:Geist;font-size:15px;line-height:22px;letter-spacing:-0.01em;color:#171717}
+.kpi{display:flex;flex-direction:column;flex:1 1 0;min-width:0;padding:26px 28px 28px;box-sizing:border-box}
+.kpi-n{font-family:Geist;font-size:36px;line-height:40px;font-weight:600;letter-spacing:-0.04em;color:#171717}
+.kpi-t{font-family:Geist;font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#6B6B6B;padding-top:8px}
+.note{display:flex;gap:12px}
+.note-n{width:22px;height:22px;border-radius:999px;background:#171717;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:Geist;font-size:12px;line-height:14px;font-weight:600;color:#FFFFFF}
+.note>span{font-family:Geist;font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#525252}
+.trade{display:flex;flex-direction:column;gap:14px;width:100%;max-width:290px;background:#F7F4EE;border-radius:16px;padding:18px 20px 20px;box-sizing:border-box}
+.trade>span:last-child{font-family:Geist;font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#2A2A2A}
+/* Placeholder frames: Glacier ground with a centred label until the screen goes in */
+.ph{display:flex;align-items:center;justify-content:center}
+.ph-l{font-family:Geist;font-size:14px;line-height:20px;font-weight:500;color:#8A8A8A;text-align:center;padding:0 16px}
+.cap{display:flex;flex-direction:column;gap:2px}
+.cap-l{font-family:Geist;font-size:14px;line-height:20px;font-weight:500;color:#8A8A8A}
+.cap-l.cap-on{color:#171717}.cap-l.cap-rose{color:#C25A6E}
+.cap-t{font-family:Geist;font-size:14px;line-height:22px;letter-spacing:-0.006em;color:#8A8A8A}
+.ncap{display:flex;gap:10px;align-items:flex-start;width:100%}
+.ncap-n{width:22px;height:22px;border-radius:999px;background:#F2F2F0;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:Geist;font-size:12px;line-height:14px;font-weight:600;color:#525252}
+.ncap>span:last-child{font-family:Geist;font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#6B6B6B}
+.ncap b{font-weight:500;color:#171717}
+/* Decision 3: which prices are typed and which are calculated */
+.pk{display:flex;flex-direction:column;width:100%;max-width:640px;border:1px solid #E8E8E6;border-radius:14px;box-sizing:border-box}
+.pk>div{display:flex;gap:16px;align-items:baseline;padding:12px 18px;font-family:Geist;font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#171717}
+.pk>div+div{border-top:1px solid #E8E8E6}
+.pk-l{flex:0 0 180px;font-size:14px;color:#8A8A8A}
+/* Decision 4: a close-up, so the screen is narrower and centred in the same frame */
+.vis.zoom>.screen.fit{left:50%;right:auto;width:66.6%;transform:translate(-50%,-50%)}
+/* Next case study card: the PPM screen peeking in */
+.card-shot{position:absolute;left:12%;top:14%;width:110%;height:110%;border-radius:6px;background-size:cover;background-position:top left;box-shadow:var(--mock-sm)}
+/* At a glance: a tiny pricing sheet, floor and gap beside each price, every status a filled badge */
+.kb{position:absolute;left:22px;right:22px;top:34px;z-index:1;background:#FFFFFF;border-radius:12px;padding:8px 10px 4px;box-shadow:0 0 0 1px rgba(79,107,46,.08),0 10px 24px -8px rgba(60,80,35,.18);font-family:Geist,system-ui,sans-serif}
+.kb-hd,.kb-r{display:grid;grid-template-columns:1.25fr 1fr .7fr 1.25fr;gap:10px;align-items:center;padding:0 4px}
+.kb-hd{padding-bottom:6px;border-bottom:1px solid #F0F0EE;font-size:10px;line-height:12px;font-weight:500;color:#A3A3A3}
+.kb-r{height:30px;border-bottom:1px solid #F4F4F2}
+.kb-r:last-child{border-bottom:0}
+.kb-r b{font-size:11.5px;line-height:14px;font-weight:600;color:#171717;white-space:nowrap}
+.kb-r i{display:block;height:6px;border-radius:3px;background:#E6EEDA}
+.kb-gap{font-size:11px;line-height:14px;font-weight:500;color:#6B6B6B;font-variant-numeric:tabular-nums}
+.kb-ok{justify-self:start;display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:5px;background:#E8F6EB;color:#1E7B34;font-size:10.5px;line-height:14px;font-weight:600;white-space:nowrap}
+.kb-flag{justify-self:start;display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:5px;background:#FDEDED;color:#BF2F2B;font-size:10.5px;line-height:14px;font-weight:600;white-space:nowrap}
+.kb-on{background:#FBF4F1;margin:0 -6px;padding:0 10px;border-radius:6px}
+.kb-on .kb-gap{color:#B8432F}
+.kb-cursor{left:auto;right:30px;top:146px}
+@media (max-width:600px){
+  .pk>div{flex-direction:column;gap:2px}.pk-l{flex:none}
+  .vis.zoom>.screen.fit{width:70%!important;left:50%!important;right:auto!important}
+  .kpi-n{font-size:32px;line-height:36px}
+  .kb{left:16px;right:16px}
+}
+</style></head>
+<body>
+<div class="fade top" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="fade bot" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<nav id="nav" class="secnav" aria-label="Sections"></nav>
+<main class="board"><div data-name="Hero band" class="hero-band" style="display:flex;flex-direction:column;align-items:center;width:100%;background:var(--glacier);gap:56px;padding-bottom:72px;box-sizing:border-box">
+  <div data-name="Top bar" class="topbar" style="display:flex;width:100%;justify-content:space-between;align-items:center;padding:28px 48px 0;box-sizing:border-box">
+    <a href="/" class="press back" aria-label="Back to home" style="display:flex;align-items:center;gap:6px;background:#FFFFFF;border-radius:999px;padding:7px 14px 7px 10px;text-decoration:none">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" stroke="#6B6B6B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span style="font-family:Geist;font-size:14px;line-height:20px;font-weight:500;color:#171717;letter-spacing:-0.01em">Case study</span>
+    </a>
+    <div style="display:flex;gap:28px;align-items:center">
+      <a class="tlink" href="/#selected-work" style="font-family:Geist;font-size:14px;line-height:20px;font-weight:500;color:#171717;text-decoration:none">Work</a>
+      <a class="tlink" href="/#about" style="font-family:Geist;font-size:14px;line-height:20px;font-weight:500;color:#8A8A8A;text-decoration:none">About</a>
+      <a class="tlink" href="https://drive.google.com/file/d/1wqoGYb3LiNcsQ3vEQ4oWZO1ju8Gm527q/view?usp=sharing" target="_blank" rel="noopener noreferrer" style="font-family:Geist;font-size:14px;line-height:20px;font-weight:500;color:#8A8A8A;text-decoration:none">Resume</a>
+    </div>
+  </div>
+  <div data-name="Hero visual slot" style="width:100%;max-width:1000px;aspect-ratio:2910/1738;border-radius:20px;overflow:hidden;isolation:isolate;background:#FFFFFF;box-shadow:0 2px 6px rgba(20,45,50,.04),0 16px 48px -8px rgba(20,45,50,.10),0 40px 100px -24px rgba(20,45,50,.12)">
+    <img class="hero-video" src="/case-studies/pricing-grid/assets/screens/hero-ready@1x.webp?v=3" srcset="/case-studies/pricing-grid/assets/screens/hero-ready@1x.webp?v=3 1x, /case-studies/pricing-grid/assets/screens/hero-ready@2x.webp?v=3 2x" width="1360" height="812" fetchpriority="high" decoding="async" alt="The final pricing grid, ready to submit: two packs priced, every price checked against its floor, and both exceptions explained.">
+  </div>
+</div>
+<div data-name="Intro" class="sp-intro" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:56px">
+  <div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:0px">
+    <div data-name="Tags" style="display:flex;gap:6px;padding-bottom:18px;flex-wrap:wrap">
+      <div class="chip"><span>2024</span></div>
+      <div class="chip"><span>Pharma</span></div>
+    </div>
+    <h1 style="font-family:Geist;font-size:36px;line-height:44px;font-weight:600;letter-spacing:-0.03em;color:#171717;width:100%;max-width:880px">48 inputs to 6: a calmer pricing grid that checks every price for you</h1>
+    <p style="font-family:Geist;font-size:18px;line-height:30px;letter-spacing:-0.011em;color:#6B6B6B;width:100%;max-width:640px;padding-top:14px">A pharma pricing grid redesigned so affiliates type only what the system can't know and catch prices below the floor before review.</p>
+  </div>
+</div>
+<div data-name="Fact tiles" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:40px"><div class="facts" style="display:flex;gap:5px;align-items:stretch;width:100%;max-width:880px"><div class="fact" style="flex:1 1 190px"><span class="fact-l">Role</span><span class="fact-v">UX designer, the pricing grid</span></div><div class="fact" style="flex:1 1 230px"><span class="fact-l">Team</span><span class="fact-v">Senior UX designer, Product Owner</span></div><div class="fact" style="flex:1 1 150px"><span class="fact-l">Status</span><span class="fact-v">Handed off to the client</span></div><div class="fact" style="flex:1 1 165px"><span class="fact-l">Platform</span><span class="fact-v">Web, enterprise SaaS</span></div></div><p data-name="Confidentiality note" style="display:flex;gap:7px;align-items:flex-start;width:100%;max-width:880px;padding-top:14px;font-family:Geist;font-size:13px;line-height:20px;letter-spacing:-0.005em;color:#A3A3A3"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:3.5px"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><span>Part of a larger platform, where I also designed [the dashboard and proposal creation flow]. Results come from design measures and Product Owner review; not tested with affiliates. Names and prices recreated.</span></p></div>
+<div data-name="At a glance" class="sp-xl" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:140px"><div class="gl" style="width:100%;max-width:880px">
+<div class="gl-head"><span class="gl-title">At a glance</span></div>
+<div class="gl-bento">
+<div class="gl-card gl-sage gl-tall"><span class="gl-lb">Key decision</span><p class="gl-h">A familiar sheet, one row per price type, with the floor, gap and reason beside every price.</p><div class="ka" aria-hidden="true"><svg class="ka-lines" viewBox="0 0 320 210" preserveAspectRatio="none"><path d="M-10 44 C 90 114, 190 4, 330 104" /><path d="M-10 52 C 90 122, 190 12, 330 112" /><path d="M-10 60 C 90 130, 190 20, 330 120" /><path d="M-10 68 C 90 138, 190 28, 330 128" /><path d="M-10 76 C 90 146, 190 36, 330 136" /></svg><div class="kb"><div class="kb-hd"><span>Price</span><span>Floor</span><span>Gap</span><span></span></div><div class="kb-r"><b>MNF</b><i style="width:70%"></i><span class="kb-gap">+2.1%</span><span class="kb-ok">Within</span></div><div class="kb-r"><b>ANSP</b><i style="width:58%"></i><span class="kb-gap">+0.4%</span><span class="kb-ok">Within</span></div><div class="kb-r kb-on"><b>Lowest Net</b><i style="width:64%"></i><span class="kb-gap">−0.5%</span><span class="kb-flag">Below floor</span></div></div><svg class="ka-cursor kb-cursor" width="18" height="18" viewBox="0 0 24 24"><path d="M5 3l14 7.5-6.2 1.7L10 18.5z" fill="#FFFFFF" stroke="#4F6B2E" stroke-width="1.6" stroke-linejoin="round"/></svg></div></div>
+<div class="gl-card gl-grey"><span class="gl-lb">Problem</span><p class="gl-h2">A cluttered grid made affiliates retype known data and judge their own prices.</p></div>
+<div class="gl-card gl-sand"><span class="gl-lb">Outcome</span><span class="gl-num">48 → 6</span><p class="gl-t">48 inputs to 6, measured on the design. Handed off to the client.</p></div>
+<div class="gl-card gl-mist gl-wide"><span class="gl-lb">My role</span><p class="gl-h2">Audited the old grid and redesigned it within the client's own design system, reviewing each round with the Product Owner.</p></div>
+</div>
+</div></div>
+<div data-name="The problem" class="sp-xl" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:140px">
+  <div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:16px">
+    <span class="sec-l">The problem</span>
+    <h2 class="h2">A price cut, buried in noise and retyping</h2>
+    <div class="split cols" style="display:flex;justify-content:space-between;padding-top:24px">
+      <div style="display:flex;flex-direction:column;gap:20px;width:100%;max-width:420px">
+        <p class="p17">An affiliate pricing manager in France must cut the price of two packs. Other countries copy French prices, so Global Pricing sets a floor for each one.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:20px;width:100%;max-width:420px">
+        <p class="p17">The old grid buried the decision. 15+ controls sat before the first pack, every change showed in red like an error, and status lived only in a legend. The pricing manager retyped prices the system already had and checked compliance by hand through four dropdowns per price type, with no floor on screen. Mistakes surfaced at review, when the Regional Pricing Manager sent the proposal back.</p>
+        <div class="trade"><span class="tag8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3D7FB8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Constraint</span><span>Everything had to be built from the client's own custom component library and design system.</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div data-name="Stat tiles" class="sp-s" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:48px;gap:12px"><div class="kpis" style="display:flex;width:100%;max-width:880px;border:1px solid #E8E8E6;border-radius:20px;box-sizing:border-box"><div class="kpi"><span class="kpi-n">48</span><span class="kpi-t">manual inputs per two-pack proposal</span></div><div class="kpi" style="border-left:1px solid #E8E8E6"><span class="kpi-n">4</span><span class="kpi-t">self-check dropdowns per price type</span></div><div class="kpi" style="border-left:1px solid #E8E8E6"><span class="kpi-n">15+</span><span class="kpi-t">controls before the first pack</span></div></div></div>
+<div data-name="Before screen" class="sp-m" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:72px;gap:32px">
+  <div class="split before" style="display:flex;gap:40px;width:100%;max-width:880px;align-items:flex-start">
+    <div class="vis" data-name="Before visual slot" style="width:100%;max-width:560px;aspect-ratio:560/380;border-radius:16px;flex-shrink:0">
+      <div class="screen fit"><img src="/case-studies/pricing-grid/assets/before-grid.webp" width="2000" height="734" loading="lazy" decoding="async" alt="The original pricing grid: price types as blocks of columns, a crowded toolbar, every change in red, and status only in a legend at the bottom."><span class="pin" style="left:42.75%;top:38.8%" aria-hidden="true">1</span><span class="pin" style="left:30%;top:22.9%" aria-hidden="true">2</span><span class="pin" style="left:64%;top:90.3%" aria-hidden="true">3</span><span class="pin" style="left:53.7%;top:64.6%" aria-hidden="true">4</span></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:20px;width:100%;max-width:280px;padding-top:8px">
+      <div class="note"><div class="note-n">1</div><span>Price types as column blocks</span></div>
+      <div class="note"><div class="note-n">2</div><span>Crowded toolbar</span></div>
+      <div class="note"><div class="note-n">3</div><span>Status only in a legend</span></div>
+      <div class="note"><div class="note-n">4</div><span>Every change in red</span></div>
+    </div>
+  </div>
+</div>
+<div data-name="Problem statement" class="sp-xl" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:140px">
+  <div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:16px">
+    <span class="sec-l">Problem statement</span>
+    <p class="reveal" data-name="Statement text" aria-label="Affiliates can't see whether a price can be submitted while setting it, so mistakes surface at review, adding rework and risking prices in markets that copy France."><span class="rw" data-to="#171717">Affiliates</span> <span class="rw" data-to="#171717">can't</span> <span class="rw" data-to="#171717">see</span> <span class="rw" data-to="#171717">whether</span> <span class="rw" data-to="#171717">a</span> <span class="rw" data-to="#171717">price</span> <span class="rw" data-to="#171717">can</span> <span class="rw" data-to="#171717">be</span> <span class="rw" data-to="#171717">submitted</span> <span class="rw" data-to="#171717">while</span> <span class="rw" data-to="#171717">setting</span> <span class="rw" data-to="#171717">it,</span> <span class="rw" data-to="#8A8A8A">so</span> <span class="rw" data-to="#8A8A8A">mistakes</span> <span class="rw" data-to="#8A8A8A">surface</span> <span class="rw" data-to="#8A8A8A">at</span> <span class="rw" data-to="#8A8A8A">review,</span> <span class="rw" data-to="#8A8A8A">adding</span> <span class="rw" data-to="#8A8A8A">rework</span> <span class="rw" data-to="#8A8A8A">and</span> <span class="rw" data-to="#8A8A8A">risking</span> <span class="rw" data-to="#8A8A8A">prices</span> <span class="rw" data-to="#8A8A8A">in</span> <span class="rw" data-to="#8A8A8A">markets</span> <span class="rw" data-to="#8A8A8A">that</span> <span class="rw" data-to="#8A8A8A">copy</span> <span class="rw" data-to="#8A8A8A">France.</span></p>
+  </div>
+</div>
+<div data-name="Our bet" class="sp-xl" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:140px"><div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:24px"><span class="sec-l">Our bet</span><div class="bet"><div class="bet-c bet-lav"><span class="tag8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7A62C9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>We believed</span><p>If the grid removes repeated input and checks each price as it's typed, affiliates will fix or explain problems before submitting.</p></div><div class="bet-c bet-mint"><span class="tag8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2F8A5B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>Success looks like</span><p>Measured by first-pass approval: proposals approved without being sent back.</p></div></div></div></div>
+<div data-name="The risk" class="sp-xl" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:140px">
+  <div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:16px">
+    <span class="sec-l">The risk</span>
+    <p class="p17" style="width:100%;max-width:640px;border-left:2px solid #E8E8E6;padding-left:20px"><span style="color:#171717;font-weight:500">A check on every price could turn into a page of warnings.</span> <span style="color:#6B6B6B">A simple pass or fail would make a price 0.5% under its floor look as bad as one 30% under, though the first needs a one-line reason and the second a new price. So every row shows the gap: how far the price is from its floor.</span></p>
+  </div>
+</div>
+<div data-name="Key decisions label" class="sp-xl" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:140px"><div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:16px"><span class="sec-l">Key decisions</span></div></div>
+<div data-name="Decision 1" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:24px;gap:40px"><div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:20px"><div style="display:flex;gap:6px"><div class="chip"><span>Decision 1</span></div></div><h3 class="h3">One row per price type</h3>
+<div class="split dec" style="display:flex;justify-content:space-between;align-items:flex-start"><div style="display:flex;flex-direction:column;gap:16px;width:100%;max-width:540px"><p class="p17">Each price type was a block of columns, so one decision stretched across the screen, and adding the floor made it wider still. Rows put current, new, change, floor, gap and reason on one line, so what sits together reads as one decision.</p></div><div class="trade"><span class="tag8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A8792F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16"/><path d="M8 20h8"/><path d="M4 7h16"/><path d="M6 7 3 13.5a3 3 0 0 0 6 0Z"/><path d="M18 7l-3 6.5a3 3 0 0 0 6 0Z"/></svg>Trade-off</span><span>Six rows per pack, so long proposals scroll.</span></div></div></div>
+<div class="vis" data-name="Decision 1 screen" style="position:relative;width:100%;max-width:1040px;aspect-ratio:1040/640;border-radius:20px;flex-shrink:0"><div class="screen fit"><img src="/case-studies/pricing-grid/assets/screens/d1-rows@1x.webp?v=3" srcset="/case-studies/pricing-grid/assets/screens/d1-rows@1x.webp?v=3 1x, /case-studies/pricing-grid/assets/screens/d1-rows@2x.webp?v=3 2x" width="1312" height="820" loading="lazy" decoding="async" alt="One row per price type: current, new, change, floor, guideline and reason on one line, two packs of six rows each."></div></div></div>
+<div data-name="Decision 2" class="sp-l" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:120px;gap:40px"><div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:20px"><div style="display:flex;gap:6px"><div class="chip"><span>Decision 2</span></div></div><h3 class="h3">A familiar sheet, not a lesson</h3>
+<div class="split dec" style="display:flex;justify-content:space-between;align-items:flex-start"><div style="display:flex;flex-direction:column;gap:16px;width:100%;max-width:540px"><p class="p17">An early round taught the pricing rules on screen: a start panel, an explainer card, verdicts as full sentences. It was clear the first time. But affiliates price packs every day, and it re-taught them on every visit and pushed the prices below the fold.</p><p class="p17">They already work in Excel, so a familiar sheet beats a lesson (Jakob's Law). The grid became a sheet: type in the blue cells, Enter moves down, and pasting from Excel works. The explanations moved into tooltips.</p></div><div class="trade"><span class="tag8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A8792F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16"/><path d="M8 20h8"/><path d="M4 7h16"/><path d="M6 7 3 13.5a3 3 0 0 0 6 0Z"/><path d="M18 7l-3 6.5a3 3 0 0 0 6 0Z"/></svg>Trade-off</span><span>Newcomers get less guidance up front: the rules sit in tooltips, one hover away.</span></div></div></div>
+<div class="vis" data-name="Decision 2 screen" style="position:relative;width:100%;max-width:1040px;aspect-ratio:1040/640;border-radius:20px;flex-shrink:0"><div class="screen fit"><img src="/case-studies/pricing-grid/assets/screens/d2-sheet@1x.webp?v=3" srcset="/case-studies/pricing-grid/assets/screens/d2-sheet@1x.webp?v=3 1x, /case-studies/pricing-grid/assets/screens/d2-sheet@2x.webp?v=3 2x" width="1360" height="850" loading="lazy" decoding="async" alt="The grid as a sheet: blue cells for the three prices the affiliate types, a hint that Enter moves down, and the calculated prices filled in."></div></div></div>
+<div data-name="Decision 3" class="sp-l" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:120px;gap:40px"><div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:20px"><div style="display:flex;gap:6px"><div class="chip"><span>Decision 3</span></div></div><h3 class="h3">Type only what the system can't know</h3>
+<div class="split dec" style="display:flex;justify-content:space-between;align-items:flex-start"><div style="display:flex;flex-direction:column;gap:16px;width:100%;max-width:540px"><p class="p17">Columns are grouped into Price and Guideline, and rows follow how prices depend on each other: MNF first, with the prices calculated from it beneath. In the final grid, thin branch lines join MNF to each of them.</p><p class="p17">I also tried making MNF the only input. It raised exceptions nobody had typed, because the two net prices, ANSP and Lowest Net, depend on confidential deals, not a formula. So the affiliate types three prices and the system calculates three:</p><div class="pk" data-name="Typed and calculated"><div><span class="pk-l">Typed by the affiliate</span><span>MNF, ANSP, Lowest Net</span></div><div><span class="pk-l">Calculated from MNF</span><span>PPP, PPE VAT, PPI VAT</span></div></div></div><div class="trade"><span class="tag8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A8792F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16"/><path d="M8 20h8"/><path d="M4 7h16"/><path d="M6 7 3 13.5a3 3 0 0 0 6 0Z"/><path d="M18 7l-3 6.5a3 3 0 0 0 6 0Z"/></svg>Trade-off</span><span>Three prices per pack are still typed by hand, not one.</span></div></div></div>
+<div class="vis" data-name="Decision 3 screen" style="position:relative;width:100%;max-width:1040px;aspect-ratio:1040/640;border-radius:20px;flex-shrink:0"><div class="screen fit"><img src="/case-studies/pricing-grid/assets/screens/d3-grouped@1x.webp?v=3" srcset="/case-studies/pricing-grid/assets/screens/d3-grouped@1x.webp?v=3 1x, /case-studies/pricing-grid/assets/screens/d3-grouped@2x.webp?v=3 2x" width="1360" height="850" loading="lazy" decoding="async" alt="Grouped: columns grouped into Price and Guideline, and rows ordered by dependency, MNF first with its calculated prices beneath."></div></div></div>
+<div data-name="Decision 4" class="sp-l" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:120px;gap:40px"><div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:20px"><div style="display:flex;gap:6px"><div class="chip"><span>Decision 4</span></div></div><h3 class="h3">Only what needs action stands out</h3>
+<div class="split dec" style="display:flex;justify-content:space-between;align-items:flex-start"><div style="display:flex;flex-direction:column;gap:16px;width:100%;max-width:540px"><p class="p17">Every row shows the floor and the gap side by side; hover the gap for the formula. Every status is a filled badge, coloured by what it needs: green when nothing is needed, red when a price needs a fix or a reason, grey when there's nothing to check yet. So red stands out, and the rest stays quiet. The toolbar went from 15+ controls to 6.</p></div><div class="trade"><span class="tag8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A8792F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16"/><path d="M8 20h8"/><path d="M4 7h16"/><path d="M6 7 3 13.5a3 3 0 0 0 6 0Z"/><path d="M18 7l-3 6.5a3 3 0 0 0 6 0Z"/></svg>Trade-off</span><span>The formula sits behind a hover, so it isn't on screen until someone asks for it.</span></div></div></div>
+<div class="vis zoom" data-name="Decision 4 screen" style="position:relative;width:100%;max-width:1040px;aspect-ratio:1040/640;border-radius:20px;flex-shrink:0"><div class="screen fit"><img src="/case-studies/pricing-grid/assets/screens/d4-gap@1x.webp?v=3" srcset="/case-studies/pricing-grid/assets/screens/d4-gap@1x.webp?v=3 1x, /case-studies/pricing-grid/assets/screens/d4-gap@2x.webp?v=3 2x" width="690" height="548" loading="lazy" decoding="async" alt="Close-up of the Floor, Gap, Status and Reason columns: Lowest Net is 14.28 below its floor of 640.00, its gap is tinted red, Below floor is a red badge among green Within and grey No floor badges, an empty reason field is outlined in red, and the gap tooltip shows the formula and says it can still be submitted with a reason."></div></div></div>
+<div data-name="Final design" class="sp-xl" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:140px;gap:40px"><div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:16px"><span class="sec-l">Final design</span><h2 class="h2">Every row answers one question: can this price be submitted?</h2></div>
+<div style="display:flex;flex-direction:column;gap:64px;align-items:center;width:100%"><div style="display:flex;flex-direction:column;gap:14px;width:100%;max-width:1040px"><div class="vis" data-name="Final screen 1" style="position:relative;width:100%;max-width:1040px;aspect-ratio:1040/640;border-radius:20px;flex-shrink:0"><div class="screen fit"><img src="/case-studies/pricing-grid/assets/screens/final-1-first-open@1x.webp?v=3" srcset="/case-studies/pricing-grid/assets/screens/final-1-first-open@1x.webp?v=3 1x, /case-studies/pricing-grid/assets/screens/final-1-first-open@2x.webp?v=3 2x" width="1360" height="850" loading="lazy" decoding="async" alt="First open: two packs to price, 0 of 6 prices entered, each with MNF, ANSP and Lowest Net to enter and the calculated prices waiting for MNF."></div></div><div class="ncap"><div class="ncap-n">1</div><span><b>Three prices to type.</b> Only MNF, ANSP and Lowest Net are typed. PPP, PPE VAT and PPI VAT are calculated from MNF.</span></div></div><div class="duo" style="display:flex;gap:16px;width:100%;max-width:1040px"><div style="display:flex;flex-direction:column;gap:14px;width:100%;max-width:512px"><div class="vis" data-name="Final screen 2" style="position:relative;width:100%;max-width:512px;aspect-ratio:3/2;border-radius:20px;flex-shrink:0"><div class="screen fit"><img src="/case-studies/pricing-grid/assets/screens/final-3-sent-back@1x.webp?v=3" srcset="/case-studies/pricing-grid/assets/screens/final-3-sent-back@1x.webp?v=3 1x, /case-studies/pricing-grid/assets/screens/final-3-sent-back@2x.webp?v=3 2x" width="1360" height="850" loading="lazy" decoding="async" alt="Sent back: the Regional Pricing Manager's comment sits above the vial's prices, with a Start change 2 button."></div></div><div class="ncap"><div class="ncap-n">2</div><span><b>Sent back with a comment.</b> The reviewer's comment sits above the pack's prices, and the next change starts from the last one.</span></div></div><div style="display:flex;flex-direction:column;gap:14px;width:100%;max-width:512px"><div class="vis" data-name="Final screen 3" style="position:relative;width:100%;max-width:512px;aspect-ratio:3/2;border-radius:20px;flex-shrink:0"><div class="screen fit"><img src="/case-studies/pricing-grid/assets/screens/final-4-ready@1x.webp?v=3" srcset="/case-studies/pricing-grid/assets/screens/final-4-ready@1x.webp?v=3 1x, /case-studies/pricing-grid/assets/screens/final-4-ready@2x.webp?v=3 2x" width="1360" height="850" loading="lazy" decoding="async" alt="Ready to submit: both exceptions carry a reason, and the footer says 2 exceptions are explained for the reviewer."></div></div><div class="ncap"><div class="ncap-n">3</div><span><b>A reason for every exception.</b> Submit unlocks only when every price below its floor has a reason.</span></div></div></div></div></div>
+<div data-name="Outcome" class="sp-xl" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:140px"><div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:16px"><span class="sec-l">Outcome</span><h2 class="h2">Measured on the design, then handed off</h2>
+<p class="p17" style="width:100%;max-width:640px;padding-top:8px">I handed the final design to the client. We don't know whether it has been built, so these numbers come from the design, not from use.</p>
+<div class="ocols"><div class="ocol"><span class="oic" style="color:#3D7FB8"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg></span><span class="ot">48 manual inputs to 6</span><p>Per two-pack proposal: 3 typed prices per pack.</p></div><div class="ocol"><span class="oic" style="color:#2F8A5B"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8.2 7.5 9.5 4.3-1.3 7.5-5 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="ot">4 compliance selections per price type removed</span><p>The system checks each price inline.</p></div><div class="ocol"><span class="oic" style="color:#8A6BC0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></span><span class="ot">15+ controls to 6</span><p>Above the first pack.</p></div></div>
+<div class="measure"><span class="measure-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/><path d="M16 8h4v4"/></svg></span><p>Expected: higher first-pass approval and fewer review cycles. Not yet measured. I'd track <mark>first-pass approval</mark>, <mark>time to submit</mark>, and <mark>the share of prices submitted below the floor</mark>.</p></div></div></div>
+<div data-name="Takeaways" class="sp-xl" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:140px"><div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:24px"><span class="sec-l">Takeaways</span><div class="tk"><div class="tk-c tk-sky"><span class="tk-n">01</span><span class="tk-t">Design for whoever opens it most.</span><p>The clearest screen for a newcomer can be the slowest for someone who uses it daily.</p></div><div class="tk-c tk-rose"><span class="tk-n">02</span><span class="tk-t">Fewer fields isn't the goal.</span><p>Asking only for what the system can't know is.</p></div><div class="tk-c tk-sand"><span class="tk-n">03</span><span class="tk-t">What I don't know</span><p>Whether affiliates read the gap right at first glance. One session with a real affiliate would tell me.</p></div></div><p style="font-family:Geist;font-size:14px;line-height:22px;letter-spacing:-0.006em;color:#8A8A8A">Worked with a senior UX designer at Caizin and the client's Product Owner.</p></div></div>
+<div data-name="Footer" class="sp-l" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:120px;padding-bottom:40px"><div class="foot" style="display:flex;justify-content:space-between;align-items:center;width:100%;max-width:1344px;border-top:1px solid #EDEDEB;padding-top:24px"><span style="font-family:Geist;font-size:14px;line-height:20px;color:#8A8A8A">© 2026 Athul Krishna</span><div style="display:flex;gap:24px"><a class="tlink" href="mailto:athul.krishkk@gmail.com" style="font-family:Geist;font-size:14px;line-height:20px;color:#525252;text-decoration:none">Email</a><a class="tlink" href="https://www.linkedin.com/in/athulkrishnakk/" target="_blank" rel="noopener noreferrer" style="font-family:Geist;font-size:14px;line-height:20px;color:#525252;text-decoration:none">LinkedIn</a><a class="tlink" href="https://medium.com/@athul.krishna" target="_blank" rel="noopener noreferrer" style="font-family:Geist;font-size:14px;line-height:20px;color:#525252;text-decoration:none">Medium</a><a class="tlink" href="https://www.behance.net/Athulkrishkk" target="_blank" rel="noopener noreferrer" style="font-family:Geist;font-size:14px;line-height:20px;color:#525252;text-decoration:none">Behance</a></div></div></div></main>
+
+<script>
+/* Section nav: dashes on the left, the current section is the long dark one */
+(function(){
+  const nav=document.getElementById('nav');
+  const S=[["Overview","Intro"],["Problem","The problem"],["Our bet","Our bet"],["Key decisions","Key decisions label"],["Final design","Final design"],["Outcome","Outcome"],["Takeaways","Takeaways"]]
+    .map(([l,n])=>[l,document.querySelector('.board [data-name="'+n+'"]')]).filter(x=>x[1]);
+  const still=matchMedia('(prefers-reduced-motion: reduce)');
+  S.forEach(([l,el])=>{const a=document.createElement('a');a.href='#';a.setAttribute('aria-label',l);
+    a.innerHTML='<span class="ln"></span><span class="lb">'+l+'</span>';
+    a.onclick=e=>{e.preventDefault();window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-40,behavior:still.matches?'auto':'smooth'});};
+    nav.appendChild(a);});
+  const links=[...nav.querySelectorAll('a')];let raf=0;
+  function spy(){raf=0;let cur=0;const vh=window.innerHeight;
+    S.forEach(([l,el],i)=>{if(el.getBoundingClientRect().top<vh*0.4)cur=i;});
+    links.forEach((a,i)=>{a.classList.toggle('on',i===cur);if(i===cur)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});
+    nav.classList.toggle('show',S[0][1].getBoundingClientRect().top<vh*0.6);}
+  const go=()=>{if(!raf)raf=requestAnimationFrame(spy);};
+  window.addEventListener('scroll',go,{passive:true});window.addEventListener('resize',go);spy();
+})();
+
+/* Problem statement: words fill in as it scrolls up; Excel turns green and its logo pops in */
+(function(){const p=document.querySelector('.board .reveal');if(!p)return;
+  const ws=[...p.querySelectorAll('.rw')],N=ws.length,from=[217,217,214];
+  const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const to=ws.map(w=>hex(w.dataset.to));
+  const xi=ws.findIndex(w=>w.classList.contains('xl-word'));
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;let raf=0;
+  function draw(){raf=0;
+    const r=p.getBoundingClientRect(),vh=window.innerHeight;
+    let t=still?1:(vh*0.88-r.top)/(vh*0.58);t=Math.max(0,Math.min(1,t));
+    const f=t*(N+2);
+    ws.forEach((w,i)=>{const k=Math.max(0,Math.min(1,f-i)),c=from.map((v,j)=>Math.round(v+(to[i][j]-v)*k));w.style.color='rgb('+c+')';});
+    p.classList.toggle('xl-on',f-xi>0.6);}
+  const go=()=>{if(!raf)raf=requestAnimationFrame(draw);};
+  window.addEventListener('scroll',go,{passive:true});window.addEventListener('resize',go);draw();})();
+
+/* No white top fade over the grey band while at the very top */
+(function(){const f=document.querySelector('.fade.top');if(!f)return;const t=()=>f.classList.toggle('at-top',window.scrollY<24);window.addEventListener('scroll',t,{passive:true});t();})();
+/* Decision 1 scope diagram: fit to width (a compact layout under 640px), enter once, run the dots only while in view and only for a few loops */
+(function(){const root=document.querySelector('.sdg');if(!root)return;
+  const wide=root.querySelector('.sdg-wide'),comp=root.querySelector('.sdg-compact');
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const svgs=[wide,comp].map(s=>s.querySelector('svg'));
+  svgs.forEach(g=>{g.pauseAnimations();g.setCurrentTime(1.4);});
+  if(!still)root.classList.add('pre');
+  let active=null,inView=false,timer=0;
+  const run=()=>{if(still||!active)return;const g=active.querySelector('svg');g.unpauseAnimations();clearTimeout(timer);timer=setTimeout(()=>g.pauseAnimations(),9600);};
+  const stop=()=>{clearTimeout(timer);svgs.forEach(g=>g.pauseAnimations());};
+  function layout(){const w=root.clientWidth,small=w<640,st=small?comp:wide,W=small?360:880,H=small?350:360,s=small?Math.min(1,w/W):w/W;
+    wide.hidden=small;comp.hidden=!small;
+    st.style.transform='scale('+s+')';st.style.left=small?Math.max(0,(w-W*s)/2)+'px':'0';root.style.height=Math.round(H*s)+'px';
+    if(active!==st){stop();active=st;if(inView)run();}}
+  new ResizeObserver(layout).observe(root);layout();
+  new IntersectionObserver(es=>es.forEach(e=>{inView=e.isIntersecting;if(inView){root.classList.add('play');run();}else stop();}),{threshold:.35}).observe(root);
+})();
+
+</script>
+<script>
+/* Expand any screen frame into a full-screen viewer. Frames in the same section step with the arrows. */
+(function(){
+  const frames=[...document.querySelectorAll('.vis')].filter(v=>v.querySelector('img'));
+  if(!frames.length) return;
+  const ico={
+    expand:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>',
+    close:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+    prev:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>',
+    next:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>'
+  };
+  frames.forEach(v=>{
+    const img=v.querySelector('img');
+    const two=(img.getAttribute('srcset')||'').match(/(\S+)\s+2x/);
+    v._full=v.dataset.full||(two&&two[1])||img.getAttribute('src');
+    v._alt=v.dataset.alt||img.alt||'';
+    const sec=v.parentElement.closest('[data-name]');
+    v._group=sec?sec.dataset.name:'';
+    v.classList.add('zoomable');
+    const b=document.createElement('button');
+    b.type='button';b.className='vis-x';b.setAttribute('aria-label','View full screen');b.innerHTML=ico.expand;
+    v.appendChild(b);
+    v.addEventListener('click',()=>open(v));
+  });
+  const small=()=>frames.forEach(v=>v.classList.toggle('vis-sm',v.clientWidth<420));
+  small();addEventListener('resize',small);
+
+  const lb=document.createElement('div');
+  lb.className='vw';lb.hidden=true;lb.setAttribute('role','dialog');lb.setAttribute('aria-modal','true');lb.setAttribute('aria-label','Screen viewer');
+  lb.innerHTML='<img class="vw-img" alt=""><button type="button" class="vw-close" aria-label="Close">'+ico.close+'</button>'
+    +'<div class="vw-bar"><button type="button" class="vw-prev" aria-label="Previous screen">'+ico.prev+'</button><span class="vw-count" aria-live="polite"></span><button type="button" class="vw-next" aria-label="Next screen">'+ico.next+'</button></div>';
+  document.body.appendChild(lb);
+  const im=lb.querySelector('.vw-img'),bar=lb.querySelector('.vw-bar'),cnt=lb.querySelector('.vw-count'),
+        bPrev=lb.querySelector('.vw-prev'),bNext=lb.querySelector('.vw-next'),bClose=lb.querySelector('.vw-close');
+  let group=[],i=0,last=null,timer=0;
+
+  function show(n,fade){
+    i=n;const f=group[i];
+    const set=()=>{im.src=f._full;im.alt=f._alt;};
+    if(fade){im.classList.add('swap');setTimeout(()=>{set();im.decode().catch(()=>{}).then(()=>im.classList.remove('swap'));},120);}else set();
+    bar.hidden=group.length<2;cnt.textContent=(i+1)+' / '+group.length;
+    bPrev.disabled=i===0;bNext.disabled=i===group.length-1;
+    const nx=group[i+1];if(nx){const p=new Image();p.src=nx._full;}
+  }
+  function open(v){
+    group=frames.filter(f=>f._group===v._group);
+    last=document.activeElement;clearTimeout(timer);
+    show(group.indexOf(v),false);
+    lb.hidden=false;document.documentElement.style.overflow='hidden';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>lb.classList.add('open')));
+    bClose.focus({preventScroll:true});
+  }
+  function close(){
+    lb.classList.remove('open');document.documentElement.style.overflow='';
+    timer=setTimeout(()=>{lb.hidden=true;im.removeAttribute('src');},240);
+    if(last&&last.focus) last.focus({preventScroll:true});
+  }
+  const step=d=>{const n=i+d;if(n>=0&&n<group.length) show(n,true);};
+  bClose.addEventListener('click',close);
+  bPrev.addEventListener('click',()=>step(-1));
+  bNext.addEventListener('click',()=>step(1));
+  lb.addEventListener('click',e=>{if(e.target===lb) close();});
+  document.addEventListener('keydown',e=>{
+    if(lb.hidden) return;
+    if(e.key==='Escape'){e.preventDefault();close();}
+    else if(e.key==='ArrowLeft'){e.preventDefault();step(-1);}
+    else if(e.key==='ArrowRight'){e.preventDefault();step(1);}
+    else if(e.key==='Tab'){
+      const t=[bClose,bPrev,bNext].filter(b=>!b.disabled&&!b.closest('[hidden]'));
+      const k=t.indexOf(document.activeElement);
+      e.preventDefault();t[(k+(e.shiftKey?-1:1)+t.length)%t.length].focus();
+    }
+  });
+})();
+</script>
+<script>
+/* Looping clips further down play only while near the viewport */
+(()=>{const vs=document.querySelectorAll('video[data-inview]');if(!vs.length)return;
+const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){v.preload='auto';v.play().catch(()=>{})}else v.pause()}),{rootMargin:'300px 0px'});
+vs.forEach(v=>io.observe(v))})();
+</script>
+</body></html>

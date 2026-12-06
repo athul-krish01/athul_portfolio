@@ -29,6 +29,15 @@ export const projects: Project[] = [
     href: "/work/ppm",
   },
   {
+    id: "pharma-pricing",
+    title: "48 inputs to 6: a calmer pricing grid that checks every price for you",
+    description:
+      "A pharma pricing grid redesigned so affiliates type only what the system can’t know and catch prices below the floor before review.",
+    tags: ["Enterprise UX", "Pricing & Compliance"],
+    image: "/images/projects/pharma-pricing.png",
+    href: "/work/pricing-grid",
+  },
+  {
     id: "recruitment-ai",
     title: "What if your dashboard told you what to do first?",
     description:
@@ -36,15 +45,6 @@ export const projects: Project[] = [
     tags: ["AI-Powered", "Recruitment"],
     image: "/images/projects/recruitment-ai.png",
     href: "/work/recruitment",
-  },
-  {
-    id: "pharma-pricing",
-    title: "Making Complex Pharma Pricing Decisions Easier to Evaluate",
-    description:
-      "Restructured a dense pricing grid to bring proposed prices, market context, and compliance information into a clearer decision-making workflow.",
-    tags: ["Enterprise UX", "Pricing & Compliance"],
-    image: "/images/projects/pharma-pricing.png",
-    href: "https://www.figma.com/deck/R8l51N6XW6HKTqkINMUJ7f/Pricing-Grid-Case-Study?node-id=1-4905&t=e3GCPDFRielSrgrO-1&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1",
   },
   {
     id: "waste-collection",

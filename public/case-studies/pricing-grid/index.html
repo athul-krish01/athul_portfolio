@@ -392,6 +392,21 @@ img,svg{max-width:100%}
   .kpi-n{font-size:32px;line-height:36px}
   .kb{left:16px;right:16px}
 }
+/* Problem statement: words fill in on scroll, the key phrase settles into a slow brand gradient, icons sit on the middle of the letters */
+.reveal .gt{color:#3D7FB8}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .reveal .gt{background-image:linear-gradient(90deg,#24567F 0%,#3D7FB8 30%,#5B95C9 50%,#3D7FB8 70%,#24567F 100%);background-size:200% 100%;background-position:0% 50%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:gt-drift 10s ease-in-out infinite alternate}
+  .reveal .gt .rw{-webkit-text-fill-color:#D9D9D6}
+}
+@keyframes gt-drift{from{background-position:0% 50%}to{background-position:100% 50%}}
+.reveal .ri{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin:-8px 2px -8px 8px;vertical-align:middle;border-radius:11px;background:#FFFFFF;box-shadow:0 0 0 1px #ECECEA,0 6px 14px -8px rgba(0,0,0,.2);opacity:0;transform:translateY(6px) scale(.8);transition:opacity 240ms ease-out,transform 420ms cubic-bezier(.34,1.4,.64,1)}
+.reveal .ri svg{display:block;width:22px;height:22px;max-width:none;flex-shrink:0}
+.reveal .ri.on{opacity:1;transform:none}
+@media (max-width:600px){.reveal .ri{width:32px;height:32px;border-radius:9px;margin:-6px 2px -6px 6px}.reveal .ri svg{width:18px;height:18px}}
+@media (prefers-reduced-motion:reduce){.reveal .gt{animation:none;background-position:20% 50%}.reveal .ri{transition:none}}
+.ri-ink{color:#2A2A2A}.ri-ink.on{background:#F7F7F5}
+.ri-blue{color:#3D7FB8}.ri-blue.on{background:#F6FAFD;box-shadow:0 0 0 1px #DDE9F4,0 6px 14px -8px rgba(61,127,184,.35)}
+.ri-red{color:#C25A6E}.ri-red.on{background:#FDF6F7;box-shadow:0 0 0 1px #F3E1E4,0 6px 14px -8px rgba(194,90,110,.3)}
 </style></head>
 <body>
 <div class="fade bot" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -464,7 +479,7 @@ img,svg{max-width:100%}
 <div data-name="Problem statement" class="sp-xl" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:140px">
   <div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:16px">
     <span class="sec-l">Problem statement</span>
-    <p class="reveal" data-name="Statement text" aria-label="Affiliates can't see whether a price can be submitted while setting it, so mistakes surface at review, adding rework and risking prices in markets that copy France."><span class="rw" data-to="#171717">Affiliates</span> <span class="rw" data-to="#171717">can't</span> <span class="rw" data-to="#171717">see</span> <span class="rw" data-to="#171717">whether</span> <span class="rw" data-to="#171717">a</span> <span class="rw" data-to="#171717">price</span> <span class="rw" data-to="#171717">can</span> <span class="rw" data-to="#171717">be</span> <span class="rw" data-to="#171717">submitted</span> <span class="rw" data-to="#171717">while</span> <span class="rw" data-to="#171717">setting</span> <span class="rw" data-to="#171717">it,</span> <span class="rw" data-to="#8A8A8A">so</span> <span class="rw" data-to="#8A8A8A">mistakes</span> <span class="rw" data-to="#8A8A8A">surface</span> <span class="rw" data-to="#8A8A8A">at</span> <span class="rw" data-to="#8A8A8A">review,</span> <span class="rw" data-to="#8A8A8A">adding</span> <span class="rw" data-to="#8A8A8A">rework</span> <span class="rw" data-to="#8A8A8A">and</span> <span class="rw" data-to="#8A8A8A">risking</span> <span class="rw" data-to="#8A8A8A">prices</span> <span class="rw" data-to="#8A8A8A">in</span> <span class="rw" data-to="#8A8A8A">markets</span> <span class="rw" data-to="#8A8A8A">that</span> <span class="rw" data-to="#8A8A8A">copy</span> <span class="rw" data-to="#8A8A8A">France.</span></p>
+    <p class="reveal" data-name="Statement text" aria-label="Affiliates can&#x27;t see whether a price can be submitted while setting it, so mistakes surface at review, adding rework and risking prices in markets that copy France."><span class="rw" data-to="#171717">Affiliates</span> <span class="rw" data-to="#171717">can't</span> <span class="rw" data-to="#171717">see</span> <span class="rw" data-to="#171717">whether</span> <span class="rw" data-to="#171717">a</span> <span class="rw" data-to="#171717">price</span><span class="ri ri-ink" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg></span> <span class="gt"><span class="rw" data-to="gt">can</span> <span class="rw" data-to="gt">be</span> <span class="rw" data-to="gt">submitted</span> <span class="rw" data-to="gt">while</span> <span class="rw" data-to="gt">setting</span> <span class="rw" data-to="gt">it,</span></span> <span class="rw" data-to="#525252">so</span> <span class="rw" data-to="#525252">mistakes</span> <span class="rw" data-to="#525252">surface</span> <span class="rw" data-to="#525252">at</span> <span class="rw" data-to="#525252">review,</span><span class="ri ri-red" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span> <span class="rw" data-to="#525252">adding</span> <span class="rw" data-to="#525252">rework</span> <span class="rw" data-to="#525252">and</span> <span class="rw" data-to="#525252">risking</span> <span class="rw" data-to="#525252">prices</span> <span class="rw" data-to="#525252">in</span> <span class="rw" data-to="#525252">markets</span> <span class="rw" data-to="#525252">that</span> <span class="rw" data-to="#525252">copy</span> <span class="rw" data-to="#525252">France.</span><span class="ri ri-flag" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5" fill="#FFFFFF" stroke="#D9D9D6"/><path d="M5 5.5h5.2v13H5A2.5 2.5 0 0 1 2.5 16V8A2.5 2.5 0 0 1 5 5.5z" fill="#3D7FB8"/><path d="M13.8 5.5H19A2.5 2.5 0 0 1 21.5 8v8a2.5 2.5 0 0 1-2.5 2.5h-5.2z" fill="#C25A6E"/></svg></span></p>
   </div>
 </div>
 <div data-name="Our bet" class="sp-xl" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:140px"><div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:24px"><span class="sec-l">Our bet</span><div class="bet"><div class="bet-c bet-lav"><span class="tag8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7A62C9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>We believed</span><p>If the grid removes repeated input and checks each price as it's typed, affiliates will fix or explain problems before submitting.</p></div><div class="bet-c bet-mint"><span class="tag8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2F8A5B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>Success looks like</span><p>Measured by first-pass approval: proposals approved without being sent back.</p></div></div></div></div>
@@ -516,18 +531,24 @@ img,svg{max-width:100%}
   window.addEventListener('scroll',go,{passive:true});window.addEventListener('resize',go);spy();
 })();
 
-/* Problem statement: words fill in as it scrolls up; Excel turns green and its logo pops in */
+/* Problem statement: words fill in as it scrolls up, the key phrase settles into the brand gradient, each icon pops in after its word. Done by the time it reaches the middle of the screen. */
 (function(){const p=document.querySelector('.board .reveal');if(!p)return;
   const ws=[...p.querySelectorAll('.rw')],N=ws.length,from=[217,217,214];
-  const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const to=ws.map(w=>hex(w.dataset.to));
-  const xi=ws.findIndex(w=>w.classList.contains('xl-word'));
+  const clip=CSS.supports('-webkit-background-clip','text')||CSS.supports('background-clip','text');
+  const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+  const g=p.querySelector('.gt'),gc=g?hex('#'+getComputedStyle(g).color.match(/\d+/g).slice(0,3).map(v=>(+v).toString(16).padStart(2,'0')).join('')):null;
+  const to=ws.map(w=>w.dataset.to==='gt'?(clip?null:gc):hex(w.dataset.to));
+  const tiles=[...p.querySelectorAll('.ri,.xl-tile')].map(t=>[t,ws.filter(w=>w.compareDocumentPosition(t)&4).length-1]);
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;let raf=0;
   function draw(){raf=0;
     const r=p.getBoundingClientRect(),vh=window.innerHeight;
-    let t=still?1:(vh*0.88-r.top)/(vh*0.58);t=Math.max(0,Math.min(1,t));
+    let t=still?1:(vh*0.9-r.top)/(vh*0.42);t=Math.max(0,Math.min(1,t));
     const f=t*(N+2);
-    ws.forEach((w,i)=>{const k=Math.max(0,Math.min(1,f-i)),c=from.map((v,j)=>Math.round(v+(to[i][j]-v)*k));w.style.color='rgb('+c+')';});
-    p.classList.toggle('xl-on',f-xi>0.6);}
+    ws.forEach((w,i)=>{const k=Math.max(0,Math.min(1,f-i));
+      if(to[i])w.style.color='rgb('+from.map((v,j)=>Math.round(v+(to[i][j]-v)*k))+')';
+      else w.style.webkitTextFillColor='rgba(217,217,214,'+(1-k).toFixed(3)+')';});
+    let xl=false;tiles.forEach(([el,i])=>{const on=f-i>0.6;el.classList.toggle('on',on);if(on&&el.classList.contains('xl-tile'))xl=true;});
+    p.classList.toggle('xl-on',xl);}
   const go=()=>{if(!raf)raf=requestAnimationFrame(draw);};
   window.addEventListener('scroll',go,{passive:true});window.addEventListener('resize',go);draw();})();
 

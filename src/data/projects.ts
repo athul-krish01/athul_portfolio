@@ -29,6 +29,15 @@ export const projects: Project[] = [
     href: "/work/ppm",
   },
   {
+    id: "recruitment-ai",
+    title: "What if your dashboard told you what to do first?",
+    description:
+      "Turning a recruitment dashboard from a wall of numbers into an AI assistant that flags what’s at risk, explains why, and drafts the next step.",
+    tags: ["AI-Powered", "Recruitment"],
+    image: "/images/projects/hirebit.png",
+    href: "/work/hirebit",
+  },
+  {
     id: "pharma-pricing",
     title: "48 inputs to 6: a calmer pricing grid that checks every price for you",
     description:
@@ -36,15 +45,6 @@ export const projects: Project[] = [
     tags: ["Enterprise UX", "Pricing & Compliance"],
     image: "/images/projects/pharma-pricing.png",
     href: "/work/pricing-grid",
-  },
-  {
-    id: "recruitment-ai",
-    title: "What if your dashboard told you what to do first?",
-    description:
-      "Turning a recruitment dashboard from a wall of numbers into an AI assistant that flags what’s at risk, explains why, and drafts the next step.",
-    tags: ["AI-Powered", "Recruitment"],
-    image: "/images/projects/recruitment-ai.png",
-    href: "/work/recruitment",
   },
   {
     id: "waste-collection",

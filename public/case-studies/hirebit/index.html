@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hirebit case study · Athul Krishna</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:#FFFFFF;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden;font-family:Geist,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{font-weight:inherit;font-size:inherit}
+img,svg{max-width:100%}
+/* Glass edges while scrolling: a progressive blur over the content column only, feathered at the sides.
+   Each layer blurs a little more and covers a little less, so the blur deepens toward the edge with no seam.
+   The masks sit on the layers, never on the wrapper (a mask on the wrapper would stop the backdrop blur). */
+.fade{position:fixed;left:0;right:0;margin:0 auto;width:min(1120px,100%);height:84px;pointer-events:none;z-index:20;--side:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
+.fade.top{top:0}.fade.bot{bottom:0;height:72px}
+.fade i,.fade::after{position:absolute;inset:0;-webkit-mask-composite:source-in;mask-composite:intersect}
+.fade i:nth-child(1){-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px);--v:linear-gradient(var(--dir),#000 0%,#000 62%,transparent 100%)}
+.fade i:nth-child(2){-webkit-backdrop-filter:blur(2.5px);backdrop-filter:blur(2.5px);--v:linear-gradient(var(--dir),#000 0%,#000 42%,transparent 76%)}
+.fade i:nth-child(3){-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);--v:linear-gradient(var(--dir),#000 0%,#000 24%,transparent 54%)}
+.fade i:nth-child(4){-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);--v:linear-gradient(var(--dir),#000 0%,transparent 32%)}
+.fade::after{content:"";background:linear-gradient(var(--dir),rgba(255,255,255,.72),rgba(255,255,255,.28) 45%,rgba(255,255,255,0));--v:linear-gradient(#000,#000)}
+.fade i,.fade::after{-webkit-mask-image:var(--v),var(--side);mask-image:var(--v),var(--side)}
+.fade.top{--dir:to bottom}.fade.bot{--dir:to top}
+@media (max-width:760px){.fade{--side:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);height:64px}.fade.bot{height:56px}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.fade::after{background:linear-gradient(var(--dir),#fff,rgba(255,255,255,0))}}
+.secnav{position:fixed;z-index:30;display:flex;flex-direction:column;gap:2px}
+.secnav a{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;height:22px;font-family:Geist,system-ui,sans-serif;font-size:14px;font-weight:500;letter-spacing:-0.01em}
+/* Section nav: dashes, labels show on hover with a mouse */
+#nav{left:44px;top:50%;transform:translateY(-50%);opacity:0;pointer-events:none;transition:opacity 200ms cubic-bezier(0.23,1,0.32,1)}
+#nav.show{opacity:1;pointer-events:auto}
+#nav .ln{width:12px;height:2px;border-radius:2px;background:#D4D4D4;transform-origin:left;transition:width 200ms cubic-bezier(0.23,1,0.32,1),background-color 200ms ease}
+#nav .lb{color:#A3A3A3;opacity:0;transform:translateX(-4px);transition:opacity 150ms ease-out,transform 150ms cubic-bezier(0.23,1,0.32,1),color 150ms ease}
+#nav a.on .ln{width:20px;background:#171717}
+#nav a.on .lb{color:#171717}
+#nav a:focus-visible .lb{opacity:1;transform:none;color:#171717}
+@media (hover:hover) and (pointer:fine){#nav:hover .lb{opacity:1;transform:none}#nav a:hover .lb{color:#171717}#nav a:hover .ln{background:#A3A3A3}#nav a.on:hover .ln{background:#171717}}
+@media (prefers-reduced-motion:reduce){#nav,#nav .ln,#nav .lb{transition:none}}
+/* problem statement, words fill in on scroll, Excel turns green and its logo pops in */
+.reveal{font-family:Geist,system-ui,sans-serif;font-size:36px;line-height:46px;font-weight:500;letter-spacing:-0.03em;color:#D9D9D6;width:100%;max-width:880px}
+.reveal .rw{color:#D9D9D6}
+.reveal.xl-on .xl-tile{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal .xl-tile{opacity:1;transform:none}}
+.gl{font-family:Geist,system-ui,sans-serif}
+.gl p{margin:0}
+.gl-head{display:flex;align-items:center;padding-bottom:24px}
+.gl-title{font-family:Geist,system-ui,sans-serif;font-size:16px;line-height:24px;font-weight:600;letter-spacing:-0.01em;color:#171717}
+.gl-card{display:flex;flex-direction:column;border-radius:24px;padding:28px;box-sizing:border-box;min-width:0}
+.gl-lb{font-family:Geist,system-ui,sans-serif;font-size:14px;line-height:20px;font-weight:500;color:#8A8A8A}
+.gl-h{font-family:Geist,system-ui,sans-serif;font-size:22px;line-height:30px;font-weight:600;letter-spacing:-0.02em;color:#171717;padding-top:14px}
+.gl-h2{font-family:Geist,system-ui,sans-serif;font-size:20px;line-height:28px;font-weight:500;letter-spacing:-0.015em;color:#171717;padding-top:14px}
+.gl-t{font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#6B6B6B;padding-top:10px}
+.gl-mute{color:#8A8A8A}
+.gl-num{font-family:Geist,system-ui,sans-serif;font-size:52px;line-height:56px;font-weight:600;letter-spacing:-0.045em;color:#171717;padding-top:14px}
+.gl-grey{background:#F5F5F3}.gl-sage{background:#F1F6E9}.gl-sand{background:#F7F4EE}.gl-mist{background:#F1F5F7}
+.gl-sage .gl-lb{color:#4F6B2E}.gl-sand .gl-lb{color:#7A5C2E}.gl-mist .gl-lb{color:#3E6274}
+/* Bento */
+.gl-bento{display:grid;grid-template-columns:1.12fr 1fr 1fr;grid-template-rows:auto auto;gap:10px}
+.gl-tall{grid-row:1/3}
+.gl-wide{grid-column:2/4}
+.gl-tall{overflow:hidden}
+/* Our bet (joined tinted cards), Outcome (open columns), Takeaways (outlined cards) */
+.tag8{display:inline-flex;align-self:flex-start;align-items:center;gap:5px;background:#FFFFFF;border-radius:7px;padding:3px 9px 3px 7px;font-family:Geist,system-ui,sans-serif;font-size:12.5px;line-height:18px;font-weight:500;color:#171717;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.tag8 svg{flex-shrink:0;width:13px;height:13px}
+.bet{display:flex;gap:6px}
+.bet-c{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:20px;padding:24px 24px 28px;border-radius:8px;box-sizing:border-box}
+.bet-c:first-child{border-radius:24px 8px 8px 24px}.bet-c:last-child{border-radius:8px 24px 24px 8px}
+.bet-c p{margin:0;font-family:Geist,system-ui,sans-serif;font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#2A2A2A}
+.bet-lav{background:#F5F3FB}.bet-mint{background:#EFF7F2}.bet-peach{background:#FCF3EC}
+.ocols{display:flex;padding-top:32px}
+.ocol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;padding:4px 32px 8px}
+.ocol:first-child{padding-left:0}.ocol:last-child{padding-right:0}
+.ocol+.ocol{border-left:1px solid #ECECEA}
+.oic{display:block;line-height:0}
+.ot{font-family:Geist,system-ui,sans-serif;font-size:18px;line-height:26px;font-weight:600;letter-spacing:-0.015em;color:#171717;padding-top:22px}
+.ocol p{margin:0;padding-top:8px;font-family:Geist,system-ui,sans-serif;font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#6B6B6B}
+.tk{display:flex;gap:14px}
+.tk-c{flex:1 1 0;min-width:0;display:flex;flex-direction:column;padding:26px 26px 30px;border-radius:20px;border:1px solid;box-sizing:border-box}
+.tk-n{font-family:Geist,system-ui,sans-serif;font-size:15px;line-height:20px;font-weight:500;font-variant-numeric:tabular-nums}
+.tk-t{font-family:Geist,system-ui,sans-serif;font-size:18px;line-height:26px;font-weight:500;letter-spacing:-0.015em;color:#171717;padding-top:18px}
+.tk-c p{margin:0;padding-top:10px;font-family:Geist,system-ui,sans-serif;font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#6B6B6B}
+.tk-sky{background:#F6FAFD;border-color:#E1ECF5}.tk-sky .tk-n{color:#3D7FB8}
+.tk-rose{background:#FDF6F7;border-color:#F3E1E4}.tk-rose .tk-n{color:#C25A6E}
+.tk-sand{background:#FCF9F2;border-color:#EFE6D2}.tk-sand .tk-n{color:#A87A2E}
+/* "Had it launched" line, a quiet callout so it isn't skimmed past */
+.measure{display:flex;gap:14px;align-items:flex-start;width:100%;max-width:880px;margin-top:40px;padding:20px 24px;box-sizing:border-box;border-radius:16px;background:linear-gradient(90deg,#F2F8F3 0%,rgba(242,248,243,0) 85%)}
+.measure-ic{flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:#FFFFFF;color:#2F8A5B;box-shadow:0 0 0 1px #E1EEE4;margin-top:0}
+.measure p{margin:0;font-family:Geist,system-ui,sans-serif;font-size:17px;line-height:28px;letter-spacing:-0.011em;color:#2A2A2A;max-width:640px}
+.measure mark{color:#171717;font-weight:500;background:linear-gradient(transparent 64%,#D6EBD9 64%,#D6EBD9 92%,transparent 92%);padding:0 1px}
+/* process strip, icon steps */
+.ps{list-style:none;display:flex;gap:6px;width:100%;max-width:880px;padding-top:32px}
+.ps-s{flex:1 1 0;min-width:0;display:flex;flex-direction:column;background:#F7F7F5;border-radius:8px;padding:16px 16px 18px;transition:transform 200ms cubic-bezier(0.23,1,0.32,1),background-color 200ms ease}
+.ps-s:first-child{border-radius:18px 8px 8px 18px}.ps-s:last-child{border-radius:8px 18px 18px 8px;background:#F1F6E9}
+@media (hover:hover) and (pointer:fine){.ps-s:hover{transform:translateY(-2px);background:#F2F2EF}.ps-s:last-child:hover{background:#EAF2DF}}
+.ps-top{display:flex;justify-content:space-between;align-items:flex-start}
+.ps-ic{line-height:0}
+.ps-n{font-family:Geist,system-ui,sans-serif;font-size:12.5px;line-height:18px;font-weight:500;color:#A3A3A3;font-variant-numeric:tabular-nums}
+.ps-nm{font-family:Geist,system-ui,sans-serif;font-size:15px;line-height:20px;font-weight:500;letter-spacing:-0.01em;color:#171717;padding-top:30px}
+.fade.top.at-top{opacity:0}
+.fade.top{transition:opacity 200ms ease}
+/* line breaking, press feedback */
+.board h1,.board h2,.board h3,.board .gl-h,.board .tk-t,.board .ot{text-wrap:balance}
+.board p{text-wrap:pretty}
+.board .press{cursor:pointer;transition:transform 160ms cubic-bezier(0.23,1,0.32,1)}
+.board .press:active{transform:scale(0.97)}
+.board .press-card:active{transform:scale(0.99)}
+
+
+/* Visual frames: Glacier background, no grain. Drop a screen in as <img class="screen"> or <video class="screen">. */
+:root{--glacier:radial-gradient(65% 70% at 12% 12%,#F6DECE 0%,rgba(246,222,206,0) 70%),radial-gradient(60% 70% at 90% 90%,#F6E0E0 0%,rgba(246,224,224,0) 70%),#F4E9E5}
+.vis{position:relative;isolation:isolate;overflow:hidden;background:var(--glacier);--ring:rgba(30,80,80,.08);--mock:0 2px 6px rgba(20,45,50,.04),0 16px 48px -8px rgba(20,45,50,.10),0 40px 100px -24px rgba(20,45,50,.12);--mock-sm:0 1px 3px rgba(20,45,50,.05),0 8px 24px -6px rgba(20,45,50,.12);--s1:rgba(30,80,80,.05);--s2:rgba(30,80,80,.10);--s3:rgba(30,80,80,.14)}
+.vis>.screen{position:absolute;left:7.7%;right:7.7%;top:9.4%;bottom:9.4%;width:auto;height:auto;object-fit:cover;object-position:top left;border-radius:12px;background:#fff;box-shadow:var(--mock)}
+.vis>.screen.fit{top:50%;bottom:auto;transform:translateY(-50%);overflow:hidden}
+.vis>.screen.fit>img{display:block;width:100%;height:auto}
+.vis .pin{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:999px;background:#171717;color:#fff;font:600 11px/20px Geist,sans-serif;text-align:center;box-shadow:0 0 0 3px rgba(255,255,255,.9),0 2px 6px rgba(30,80,80,.25)}
+.vis[data-name="Before visual slot"]>.screen{left:5%;right:5%}
+.vis[data-name="Framework screen slot"]>.screen{top:4.5%;bottom:4.5%;left:50%;right:auto;aspect-ratio:1440/900;transform:translateX(-50%)}
+.vis[data-name="Final framework slot"]>.screen{left:50%;right:auto;top:50%;bottom:auto;width:86.8%;aspect-ratio:1920/1148;transform:translate(-50%,-50%);overflow:hidden}
+.vis[data-name="Plan video slot"]>.screen{left:50%;right:auto;top:50%;bottom:auto;width:86.8%;aspect-ratio:2904/1734;transform:translate(-50%,-50%);overflow:hidden}
+.vis>.screen>video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.vis>.shot{position:absolute;left:3.5%;top:5.5%;width:220%;overflow:hidden;background:#fff;border-radius:6px;box-shadow:var(--mock-sm)}
+.vis>.shot.whole{width:180%}
+.vis>.shot.mid{left:50%;top:50%;width:88.9%;transform:translate(-50%,-50%);border-radius:8px}
+/* Expand button on each screen frame, and the full-screen viewer */
+.vis-x{position:absolute;right:14px;bottom:14px;z-index:3;width:32px;height:32px;padding:0;border:0;border-radius:999px;display:grid;place-items:center;cursor:pointer;color:#525252;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 0 0 1px rgba(20,45,50,.06),0 2px 8px -2px rgba(20,45,50,.14);opacity:.8;transition:opacity .2s var(--ease-out),transform .2s var(--ease-out),background-color .2s,color .2s}
+.vis-sm>.vis-x{right:10px;bottom:10px;width:28px;height:28px}
+.vis:hover>.vis-x,.vis-x:focus-visible{opacity:1;background:#fff;color:#171717}
+.vis-x:active{transform:scale(.94)}
+.vis-x:focus-visible{outline:2px solid #171717;outline-offset:2px}
+.vw{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:72px 56px 112px;background:rgba(18,18,18,.94);opacity:0;transition:opacity .24s var(--ease-out)}
+.vw[hidden]{display:none}
+.vw.open{opacity:1}
+.vw-img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:12px;box-shadow:0 24px 80px -12px rgba(0,0,0,.5);transform:scale(.97);transition:transform .32s var(--ease-out),opacity .18s ease}
+.vw.open .vw-img{transform:none}
+.vw-img.swap{opacity:0}
+.vw button{padding:0;border:0;cursor:pointer;color:#fff;background:transparent;display:grid;place-items:center;transition:background-color .2s,opacity .2s,transform .2s var(--ease-out)}
+.vw button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.vw button:active{transform:scale(.94)}
+.vw-close{position:absolute;top:20px;right:20px;width:40px;height:40px;border-radius:999px;background:rgba(255,255,255,.1)!important}
+.vw-close:hover{background:rgba(255,255,255,.18)!important}
+.vw-bar{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:5px;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.vw-bar[hidden]{display:none}
+.vw-bar button{width:36px;height:36px;border-radius:999px}
+.vw-bar button:hover:not(:disabled){background:rgba(255,255,255,.1)}
+.vw-bar button:disabled{opacity:.3;cursor:default}
+.vw-count{min-width:60px;text-align:center;font:500 14px/20px Geist,sans-serif;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.72)}
+@media (max-width:760px){.vw{padding:64px 12px 96px}.vw-close{top:12px;right:12px}.vw-bar{bottom:20px}.vis-x{right:10px;bottom:10px;width:28px;height:28px}}
+@media (prefers-reduced-motion:reduce){.vw,.vw-img,.vis-x{transition:none}.vw-img{transform:none}}
+.vis>.shot.big{width:111%;border-radius:12px;box-shadow:var(--mock)}
+@media (max-width:760px){.vis>.shot.big{border-radius:6px}}
+.vis>.shot>img{display:block;width:100%;height:auto}
+.vis>.pl{position:absolute;display:block;overflow:hidden;background:#fff}
+.vis>.pl>img{display:block;width:100%;height:auto}
+.vis>.pl-back{left:4.5%;top:6.5%;width:66%;border-radius:12px;box-shadow:var(--mock)}
+.vis>.pl-front{right:4.5%;top:55.5%;width:54%;border-radius:7px;box-shadow:var(--mock)}
+@media (max-width:760px){.vis>.pl-back{border-radius:6px}.vis>.pl-front{border-radius:4px}}
+@media (max-width:760px){.vis[data-name="Framework screen slot"]>.screen{top:50%;bottom:auto;left:5%;right:5%;transform:translateY(-50%)}}
+@media (max-width:760px){.vis[data-name="Final framework slot"]>.screen,.vis[data-name="Plan video slot"]>.screen{width:90%}}
+@media (max-width:760px){.vis .pin{width:18px;height:18px;margin:-9px 0 0 -9px;line-height:18px;font-size:10px}}
+@media (max-width:760px){.vis>.screen{left:5%;right:5%;top:7%;bottom:7%;border-radius:8px}}
+/* Page frame: sections are full width, content columns are capped and keep a gutter */
+:root{--g:48px;--ease-out:cubic-bezier(0.23,1,0.32,1)}
+.board{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;background:#FFFFFF}
+.board>[data-name]{padding-left:var(--g);padding-right:var(--g)}
+.board>.hero-band{padding-left:0;padding-right:0}
+.hero-band>[data-name="Hero visual slot"]{width:calc(100% - 2*var(--g))!important}
+.hero-video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.facts>div{min-width:0}
+.cta-btns span{white-space:nowrap}
+.cta-btns{flex-wrap:wrap}
+.next-in{min-width:0}
+.next>span:last-child{flex-shrink:0;padding-left:16px}
+[style*="aspect-ratio"]>span{text-align:center;padding:0 16px}
+
+/* Load: the opening settles in once */
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hero-band>[data-name="Hero visual slot"]{animation:rise 600ms var(--ease-out) both}
+[data-name="Intro"] [data-name="Tags"]{animation:rise 500ms var(--ease-out) 80ms both}
+[data-name="Intro"] h1{animation:rise 500ms var(--ease-out) 130ms both}
+[data-name="Intro"] h1+p{animation:rise 500ms var(--ease-out) 180ms both}
+
+.secnav a:focus-visible{outline:2px solid #171717;outline-offset:4px;border-radius:4px}
+.press:focus-visible{outline:2px solid #171717;outline-offset:3px}
+@media (max-width:1180px){.secnav{display:none}}
+
+/* Tablet */
+@media (max-width:960px){
+  :root{--g:32px}
+  .sp-xl{padding-top:112px!important}.sp-xxl{padding-top:128px!important}.sp-l{padding-top:96px!important}
+  .split{flex-direction:column;gap:24px}
+  .split>*{max-width:none!important;width:100%!important}
+  .split.before>[data-name="Before visual slot"]{max-width:none!important}
+  .split.before>div:last-child{padding-top:0!important}
+  .split.dec>div:last-child{max-width:480px!important}
+  .gl-bento{grid-template-columns:1fr 1fr}
+  .gl-tall{grid-row:1/3;grid-column:1}
+  .gl-wide{grid-column:1/3}
+  .ps{display:grid;grid-template-columns:repeat(3,1fr)}
+  .ps-s,.ps-s:first-child,.ps-s:last-child{border-radius:8px}
+  .ps-s:first-child{border-top-left-radius:18px}.ps-s:nth-child(3){border-top-right-radius:18px}
+  .ps-s:nth-child(4){border-bottom-left-radius:18px}.ps-s:last-child{border-bottom-right-radius:18px}
+  .ps-nm{padding-top:22px}
+  .facts{flex-wrap:wrap}
+  .facts>div{flex:1 1 calc(50% - 3px)!important}
+  .cta-box{flex-direction:column;align-items:flex-start!important;gap:24px}
+  .cta-box>div:first-child{max-width:520px!important}
+}
+/* Small tablet and large phone */
+@media (max-width:760px){
+  .bet,.tk{flex-direction:column}
+  .bet-c,.bet-c:first-child,.bet-c:last-child{border-radius:8px}
+  .bet-c:first-child{border-radius:24px 24px 8px 8px}.bet-c:last-child{border-radius:8px 8px 24px 24px}
+  .tk{gap:10px}
+  .ocols{flex-direction:column;gap:28px;padding-top:28px}
+  .ocol,.ocol:first-child,.ocol:last-child{padding:0}
+  .ocol+.ocol{border-left:0;border-top:1px solid #ECECEA;padding-top:28px}
+  .ot{padding-top:16px}
+  .next-in{gap:16px!important}
+  .card-media{width:112px!important;height:70px!important;flex-shrink:0}
+}
+/* Phone */
+@media (max-width:600px){
+  :root{--g:20px}
+  .sp-xl{padding-top:88px!important}.sp-xxl{padding-top:104px!important}.sp-l{padding-top:72px!important}.sp-m{padding-top:48px!important}.sp-s{padding-top:32px!important}.sp-intro{padding-top:40px!important}
+  .hero-band{gap:28px!important;padding-bottom:40px!important}
+  .topbar{padding:16px 20px 0!important}
+  .topbar>div:last-child{gap:18px!important}
+  .hero-band>[data-name="Hero visual slot"]{border-radius:12px!important}
+  h1{font-size:30px!important;line-height:38px!important}
+  h2{font-size:24px!important;line-height:32px!important}
+  h3{font-size:21px!important;line-height:28px!important}
+  .board [style*="font-size:17px"]{font-size:16px!important;line-height:26px!important}
+  .board [style*="font-size:18px;line-height:30px"]{font-size:17px!important;line-height:28px!important}
+  .board .reveal{font-size:26px;line-height:35px}
+  .gl-h{font-size:20px;line-height:28px}.gl-h2{font-size:18px;line-height:26px}
+  .measure p{font-size:16px;line-height:26px}
+  .measure{padding:16px 18px;background:linear-gradient(180deg,#F2F8F3 0%,rgba(242,248,243,0) 100%)}
+  .facts{display:grid!important;grid-template-columns:1fr 1fr;gap:6px!important}
+  .facts>div:nth-child(1){order:1}.facts>div:nth-child(4){order:2}
+  .facts>div:nth-child(2){order:3;grid-column:1/3}.facts>div:nth-child(3){order:4;grid-column:1/3}
+  .gl-bento{grid-template-columns:1fr}
+  .gl-tall,.gl-wide{grid-row:auto;grid-column:auto}
+  .gl-card{padding:24px;border-radius:20px}
+  .gl-num{font-size:44px;line-height:48px}
+  .kpis{flex-direction:column}
+  .kpis>div{border-left:0!important;padding:22px 24px 24px!important}
+  .kpis>div+div{border-top:1px solid #E8E8E6}
+  .kpis [style*="font-size:36px"]{font-size:32px!important;line-height:36px!important}
+  .ps{grid-template-columns:repeat(2,1fr)}
+  .ps-s:nth-child(n){border-radius:8px}
+  .ps-s:first-child{border-top-left-radius:18px}.ps-s:nth-child(2){border-top-right-radius:18px}
+  .ps-s:nth-child(5){border-bottom-left-radius:18px}.ps-s:last-child{border-bottom-right-radius:18px}
+  .duo{flex-direction:column;gap:28px!important}
+  .duo>div{max-width:none!important}
+  [data-name="Decision 4"]>div:last-child,[data-name="Final design"]>div:last-child{gap:40px!important;width:100%}
+  [data-name="Final design"]{gap:32px!important}
+  [data-name^="Decision"]{gap:28px!important}
+  [style*="aspect-ratio"]{border-radius:14px!important}
+  [style*="aspect-ratio:1040/620"],[style*="aspect-ratio:1040/640"],[style*="aspect-ratio:880/360"]{aspect-ratio:4/3!important}
+  [style*="aspect-ratio"] span[style*="width:100%"]{padding:0 16px}
+  .cta-box{padding:28px 24px!important;border-radius:20px!important}
+  .cta-box span[style*="font-size:28px"]{font-size:24px!important;line-height:32px!important}
+  .next{padding:10px 18px 10px 10px!important;border-radius:20px!important}
+  .next [style*="font-size:18px"]{font-size:16px!important;line-height:22px!important}
+  .foot{flex-direction:column;align-items:flex-start!important;gap:14px}
+  .foot>div{flex-wrap:wrap;gap:18px!important}
+}
+@media (max-width:380px){
+  .card-media{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important}
+  .hero-band>[data-name="Hero visual slot"],[data-name="Intro"] [data-name="Tags"],[data-name="Intro"] h1,[data-name="Intro"] h1+p{animation:none}
+}
+
+/* ---- Pricing grid page: shared text styles as classes (same values as the PPM inline styles) ---- */
+.chip{display:flex;align-items:center;background:#FFFFFF;border:1px solid #E6E6E4;border-radius:999px;padding:3px 10px}
+.chip span{font-family:Geist;font-size:12.5px;line-height:18px;font-weight:500;letter-spacing:0;color:#2A2A2A}
+.sec-l{font-family:Geist;font-size:16px;line-height:24px;font-weight:600;letter-spacing:-0.01em;color:#171717}
+.h2{font-family:Geist;font-size:28px;line-height:36px;font-weight:600;letter-spacing:-0.025em;color:#171717;width:100%;max-width:640px}
+.h3{font-family:Geist;font-size:24px;line-height:32px;font-weight:600;letter-spacing:-0.02em;color:#171717;width:100%;max-width:640px}
+.p17{font-family:Geist;font-size:17px;line-height:28px;letter-spacing:-0.011em;color:#525252}
+.fact{display:flex;flex-direction:column;gap:6px;min-width:0;background:#F7F7F5;border-radius:14px;padding:16px 18px;box-sizing:border-box}
+.fact-l{font-family:Geist;font-size:14px;line-height:20px;font-weight:500;color:#8A8A8A}
+.fact-v{font-family:Geist;font-size:15px;line-height:22px;letter-spacing:-0.01em;color:#171717}
+.kpi{display:flex;flex-direction:column;flex:1 1 0;min-width:0;padding:26px 28px 28px;box-sizing:border-box}
+.kpi-n{font-family:Geist;font-size:36px;line-height:40px;font-weight:600;letter-spacing:-0.04em;color:#171717}
+.kpi-t{font-family:Geist;font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#6B6B6B;padding-top:8px}
+.note{display:flex;gap:12px}
+.note-n{width:22px;height:22px;border-radius:999px;background:#171717;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:Geist;font-size:12px;line-height:14px;font-weight:600;color:#FFFFFF}
+.note>span{font-family:Geist;font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#525252}
+.trade{display:flex;flex-direction:column;gap:14px;width:100%;max-width:290px;background:#F7F4EE;border-radius:16px;padding:18px 20px 20px;box-sizing:border-box}
+.trade>span:last-child{font-family:Geist;font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#2A2A2A}
+/* Placeholder frames: Glacier ground with a centred label until the screen goes in */
+.ph{display:flex;align-items:center;justify-content:center}
+.ph-l{font-family:Geist;font-size:14px;line-height:20px;font-weight:500;color:#8A8A8A;text-align:center;padding:0 16px}
+.cap{display:flex;flex-direction:column;gap:2px}
+.cap-l{font-family:Geist;font-size:14px;line-height:20px;font-weight:500;color:#8A8A8A}
+.cap-l.cap-on{color:#171717}.cap-l.cap-rose{color:#C25A6E}
+.cap-t{font-family:Geist;font-size:14px;line-height:22px;letter-spacing:-0.006em;color:#8A8A8A}
+.ncap{display:flex;gap:10px;align-items:flex-start;width:100%}
+.ncap-n{width:22px;height:22px;border-radius:999px;background:#F2F2F0;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:Geist;font-size:12px;line-height:14px;font-weight:600;color:#525252}
+.ncap>span:last-child{font-family:Geist;font-size:15px;line-height:24px;letter-spacing:-0.01em;color:#6B6B6B}
+.ncap b{font-weight:500;color:#171717}
+@media (max-width:600px){
+  .kpi-n{font-size:32px;line-height:36px}
+}
+/* Problem statement: words fill in on scroll, the key phrase settles into a slow brand gradient, icons sit on the middle of the letters */
+.reveal .gt{color:#3D7FB8}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .reveal .gt{background-image:linear-gradient(90deg,#24567F 0%,#3D7FB8 30%,#5B95C9 50%,#3D7FB8 70%,#24567F 100%);background-size:200% 100%;background-position:0% 50%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:gt-drift 10s ease-in-out infinite alternate}
+  .reveal .gt .rw{-webkit-text-fill-color:#D9D9D6}
+}
+@keyframes gt-drift{from{background-position:0% 50%}to{background-position:100% 50%}}
+.reveal .ri{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin:-8px 2px -8px 8px;vertical-align:middle;border-radius:11px;background:#FFFFFF;box-shadow:0 0 0 1px #ECECEA,0 6px 14px -8px rgba(0,0,0,.2);opacity:0;transform:translateY(6px) scale(.8);transition:opacity 240ms ease-out,transform 420ms cubic-bezier(.34,1.4,.64,1)}
+.reveal .ri svg{display:block;width:22px;height:22px;max-width:none;flex-shrink:0}
+.reveal .ri.on{opacity:1;transform:none}
+@media (max-width:600px){.reveal .ri{width:32px;height:32px;border-radius:9px;margin:-6px 2px -6px 6px}.reveal .ri svg{width:18px;height:18px}}
+@media (prefers-reduced-motion:reduce){.reveal .gt{animation:none;background-position:20% 50%}.reveal .ri{transition:none}}
+.ri-ink{color:#2A2A2A}.ri-ink.on{background:#F7F7F5}
+.ri-blue{color:#3D7FB8}.ri-blue.on{background:#F6FAFD;box-shadow:0 0 0 1px #DDE9F4,0 6px 14px -8px rgba(61,127,184,.35)}
+.ri-red{color:#C25A6E}.ri-red.on{background:#FDF6F7;box-shadow:0 0 0 1px #F3E1E4,0 6px 14px -8px rgba(194,90,110,.3)}
+/* ===== Hirebit additions. Ground: apricot to blush. Orange stays for the product's own actions. ===== */
+:root{--lilac-ink:#5B5391;--lilac:#7B6FD0}
+.hero-video{display:block;width:100%;height:100%;object-fit:cover}
+.em{color:#171717;font-weight:500}
+/* At a glance tints */
+.gl-apricot{background:#FCF2EB}.gl-lilac{background:#F4F3FB}
+.gl-apricot .gl-lb{color:#9A4A1E}.gl-lilac .gl-lb{color:var(--lilac-ink)}
+/* At a glance: a tiny list where each AI item names its job and waits for a person */
+.mk{position:relative;margin:auto -28px -28px;margin-top:auto;padding:22px 22px 26px;flex-shrink:0}
+.mk-card{background:#FFFFFF;border-radius:12px;padding:6px;box-shadow:0 0 0 1px rgba(154,74,30,.08),0 10px 24px -8px rgba(120,60,20,.18);font-family:Geist,system-ui,sans-serif}
+.mk-r{display:flex;align-items:center;gap:9px;height:38px;padding:0 8px;border-radius:8px}
+.mk-r+.mk-r{margin-top:2px}
+.mk-r.on{background:#FDF4EE}
+.mk-ic{width:22px;height:22px;border-radius:6px;background:#FBE6D8;flex-shrink:0;display:grid;place-items:center}
+.mk-ic i{width:8px;height:8px;border-radius:2px;background:#E8864D}
+.mk-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.mk-tx b{display:block;height:6px;border-radius:3px;background:#E3E3E0}
+.mk-tx b+b{height:5px;background:#EFEFED}
+.mk-job{flex-shrink:0;font-size:10.5px;line-height:14px;font-weight:600;color:#9A4A1E;background:#FBEADF;border-radius:5px;padding:2px 6px;white-space:nowrap}
+.mk-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;padding:8px 8px 4px;border-top:1px solid #F0F0EE}
+.mk-note{font-size:11px;line-height:14px;font-weight:500;color:#6B6B6B}
+.mk-btn{font-size:11px;line-height:14px;font-weight:600;color:#FFFFFF;background:#C2410C;border-radius:6px;padding:5px 10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+/* Our bet */
+.bet-apricot{background:#FCF3EC}.bet-lilac{background:#F5F3FB}
+.src{font-family:Geist;font-size:14px;line-height:22px;letter-spacing:-0.006em;color:#8A8A8A;max-width:640px}
+.src span{color:#525252;font-weight:500}
+/* Heading key phrase: the same slow brand gradient as the problem statement */
+.gt{color:#CB4B0E}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .gt{background-image:linear-gradient(90deg,#9A4A1E 0%,#CB4B0E 30%,#F26B1D 50%,#CB4B0E 70%,#9A4A1E 100%);background-size:200% 100%;background-position:0% 50%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:gt-drift 10s ease-in-out infinite alternate}
+}
+.src-w{display:flex;flex-direction:column;gap:4px}
+/* Problem statement: words fill in on scroll, the key phrase settles into a slow brand gradient, icons sit on the middle of the letters */
+.reveal .gt{color:#CB4B0E}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .reveal .gt{background-image:linear-gradient(90deg,#9A4A1E 0%,#CB4B0E 30%,#F26B1D 50%,#CB4B0E 70%,#9A4A1E 100%);background-size:200% 100%;background-position:0% 50%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:gt-drift 10s ease-in-out infinite alternate}
+  .reveal .gt .rw{-webkit-text-fill-color:#D9D9D6}
+}
+@keyframes gt-drift{from{background-position:0% 50%}to{background-position:100% 50%}}
+.reveal .ri{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin:-8px 2px -8px 8px;vertical-align:middle;border-radius:11px;background:#FFFFFF;box-shadow:0 0 0 1px #ECECEA,0 6px 14px -8px rgba(0,0,0,.2);opacity:0;transform:translateY(6px) scale(.8);transition:opacity 240ms ease-out,transform 420ms cubic-bezier(.34,1.4,.64,1)}
+.reveal .ri svg{display:block;width:22px;height:22px;max-width:none;flex-shrink:0}
+.reveal .ri.on{opacity:1;transform:none}
+@media (max-width:600px){.reveal .ri{width:32px;height:32px;border-radius:9px;margin:-6px 2px -6px 6px}.reveal .ri svg{width:18px;height:18px}}
+@media (prefers-reduced-motion:reduce){.reveal .gt{animation:none;background-position:20% 50%}.reveal .ri{transition:none}}
+
+.ri-red{color:#BF2F2B}.ri-red.on{background:#FDF0EF;box-shadow:0 0 0 1px #F6D7D5,0 6px 14px -8px rgba(191,47,43,.3)}
+.ri-org{color:#C2551B}.ri-org.on{background:#FDF3EC;box-shadow:0 0 0 1px #F5DCCB,0 6px 14px -8px rgba(194,85,27,.3)}
+.ri-ink{color:#2A2A2A}.ri-ink.on{background:#F7F7F5}
+/* Decisions: a chip row with a principle you can open */
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.lw{position:relative}
+.law{display:inline-flex;align-items:center;gap:6px;background:#F4F2FB;border:1px solid #E6E2F5;border-radius:999px;padding:3px 8px 3px 8px;font-family:Geist;font-size:12.5px;line-height:18px;font-weight:500;color:var(--lilac-ink);cursor:pointer;transition:background-color 150ms ease,transform 160ms var(--ease-out)}
+.law svg{width:13px;height:13px;flex-shrink:0}
+.law .law-c{width:12px;height:12px;transition:transform 200ms var(--ease-out)}
+.law[aria-expanded="true"]{background:#E9E5FA;border-color:#D9D3F3}
+.law[aria-expanded="true"] .law-c{transform:rotate(180deg)}
+@media (hover:hover) and (pointer:fine){.law:hover{background:#ECE8FA}}
+.law:focus-visible{outline:2px solid var(--lilac);outline-offset:2px}
+.lp{position:absolute;left:0;top:calc(100% + 8px);z-index:15;width:min(340px,calc(100vw - 40px));background:#FFFFFF;border-radius:14px;padding:14px 16px 16px;box-shadow:0 0 0 1px rgba(23,23,23,.06),0 16px 40px -12px rgba(40,30,70,.28);font-family:Geist;transform-origin:16px 0;opacity:0;transform:scale(.96) translateY(-4px);transition:opacity 160ms ease-out,transform 200ms var(--ease-out)}
+.lp.open{opacity:1;transform:none}
+.lp[hidden]{display:none}
+.lp-k{display:block;font-size:12px;line-height:16px;font-weight:500;color:#A3A3A3}
+.lp-t{display:block;padding-top:2px;font-size:15px;line-height:22px;font-weight:600;letter-spacing:-0.01em;color:#171717}
+.lp p{padding-top:6px;font-size:14px;line-height:21px;letter-spacing:-0.006em;color:#6B6B6B}
+.lp .lp-w{margin-top:10px;padding-top:10px;border-top:1px solid #F0F0EE;color:#2A2A2A}
+.lp .lp-w b{display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--lilac-ink)}
+.lp .lp-w b i{width:8px;height:8px;border-radius:3px;box-shadow:0 0 0 2px var(--lilac);background:rgba(123,111,208,.15)}
+/* Where the principle shows up, outlined on the screen */
+.hl{position:absolute;border-radius:7px;box-shadow:0 0 0 2px var(--lilac),0 0 0 6px rgba(123,111,208,.16);background:rgba(123,111,208,.07);opacity:0;transform:scale(1.03);transition:opacity 200ms ease-out,transform 280ms var(--ease-out);pointer-events:none}
+.hl-on .hl{opacity:1;transform:none}
+.hl-on .vis>.screen img{filter:saturate(.85) brightness(.985);transition:filter 200ms ease}
+/* Decision frames */
+.vis.wide>.screen.fit{left:5.5%;right:5.5%}
+.vis.sq>.screen.fit{left:50%;right:auto;width:52%;transform:translate(-50%,-50%)}
+/* Turning point: how the idea moved */
+.evo{display:grid;grid-template-columns:1fr 1fr 2.1fr 1fr;gap:10px;width:100%;max-width:1040px;align-items:stretch}
+.evo-s{display:flex;flex-direction:column;gap:12px;background:#F7F7F5;border-radius:8px;padding:14px 14px 16px;min-width:0}
+.evo-s:first-child{border-radius:20px 8px 8px 20px}.evo-s:last-child{border-radius:8px 20px 20px 8px;background:#FCF2EB}
+.evo-h{display:flex;flex-direction:column;gap:2px}
+.evo-n{font-family:Geist;font-size:12.5px;line-height:18px;font-weight:500;color:#A3A3A3}
+.evo-t{font-family:Geist;font-size:15px;line-height:20px;font-weight:500;letter-spacing:-0.01em;color:#171717}
+.evo-s:last-child .evo-n{color:#C2551B}
+.evo .vis{width:100%;aspect-ratio:16/11;border-radius:10px}
+.evo .vis>.screen.fit{left:7%;right:7%;border-radius:5px}
+.evo-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.evo-g .vis{position:relative}
+.evo-g .vis.no>.screen{filter:saturate(.25);opacity:.6}
+.evo-pick{position:absolute;left:8px;top:8px;z-index:2;font-family:Geist;font-size:11px;line-height:14px;font-weight:600;color:#FFFFFF;background:#171717;border-radius:5px;padding:2px 6px}
+.evo-g .vis.yes{box-shadow:0 0 0 2px #171717}
+/* Final design: the real dashboard, live, with a role switch */
+.live-wrap{display:flex;flex-direction:column;gap:14px;width:100%;max-width:1040px}
+.live-bar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.rs{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:#F2F2F0}
+.rs button{all:unset;cursor:pointer;height:32px;padding:0 16px;border-radius:999px;font-family:Geist;font-size:14px;line-height:32px;font-weight:500;color:#6B6B6B;transition:background-color 150ms ease,color 150ms ease,transform 160ms var(--ease-out)}
+.rs button[aria-pressed="true"]{background:#FFFFFF;color:#171717;box-shadow:0 0 0 1px rgba(23,23,23,.06),0 2px 6px -2px rgba(23,23,23,.14)}
+.rs button:focus-visible{outline:2px solid #171717;outline-offset:2px}
+@media (hover:hover) and (pointer:fine){.rs button[aria-pressed="false"]:hover{color:#171717}}
+.live-open{display:inline-flex;align-items:center;gap:6px;font-family:Geist;font-size:14px;line-height:20px;font-weight:500;color:#525252;text-decoration:none}
+@media (hover:hover) and (pointer:fine){.live-open:hover{color:#171717}}
+.live{width:100%;border-radius:20px;background:var(--glacier);padding:26px 30px;box-sizing:border-box}
+.live-screen{position:relative;width:100%;aspect-ratio:1440/900;border-radius:12px;overflow:hidden;background:#FFFFFF;box-shadow:0 2px 6px rgba(60,30,40,.05),0 16px 48px -8px rgba(60,30,40,.14),0 40px 100px -24px rgba(60,30,40,.18)}
+.live-screen iframe{position:absolute;left:0;top:0;width:1440px;height:900px;border:0;transform-origin:0 0;background:#FFFFFF}
+.live-fb{display:none}
+.live-fb .cap-t{padding:0 4px}
+/* Outcome box and takeaways in this case study's colours */
+.measure{background:linear-gradient(90deg,#F9ECE3,#F6E9E9)}
+.measure-ic{color:#C2551B;box-shadow:0 0 0 1px #F3DFD1}
+.measure mark{background:linear-gradient(transparent 64%,#F6D9C6 64%,#F6D9C6 92%,transparent 92%)}
+.tk-apricot{background:#FDF7F3;border-color:#F4E3D8}.tk-apricot .tk-n{color:#C2551B}
+.tk-lilac{background:#F8F7FD;border-color:#E7E4F5}.tk-lilac .tk-n{color:var(--lilac-ink)}
+@media (max-width:960px){
+  .evo{grid-template-columns:1fr 1fr}
+  .evo-s,.evo-s:first-child,.evo-s:last-child{border-radius:8px}
+  .evo-s:first-child{border-radius:20px 8px 8px 8px}.evo-s:nth-child(2){border-radius:8px 20px 8px 8px}
+  .evo-s:nth-child(3){grid-column:1/3}
+  .evo-s:last-child{grid-column:1/3;border-radius:8px 8px 20px 20px}
+  .live{padding:20px 22px}
+}
+@media (max-width:760px){
+  .bet-c,.bet-c:first-child,.bet-c:last-child{border-radius:8px}
+  .live{display:none}
+  .live-fb{display:flex;flex-direction:column;gap:10px}
+}
+@media (max-width:600px){
+  .evo{grid-template-columns:1fr}
+  .evo-s:nth-child(n){grid-column:auto;border-radius:8px}
+  .evo-s:first-child{border-radius:20px 20px 8px 8px}.evo-s:last-child{border-radius:8px 8px 20px 20px}
+  .vis.sq>.screen.fit{width:62%!important;left:50%!important;right:auto!important}
+  .live-bar{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){.gt{animation:none;background-position:20% 50%}.lp,.hl,.law .law-c{transition:none}}
+
+</style></head>
+<body>
+<div class="fade bot" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<nav id="nav" class="secnav" aria-label="Sections"></nav>
+<main class="board"><div data-name="Hero band" class="hero-band" style="display:flex;flex-direction:column;align-items:center;width:100%;background:var(--glacier);gap:56px;padding-bottom:72px;box-sizing:border-box">
+  <div data-name="Top bar" class="topbar" style="display:flex;width:100%;justify-content:space-between;align-items:center;padding:28px 48px 0;box-sizing:border-box">
+    <a href="/" class="press back" aria-label="Back to home" style="display:flex;align-items:center;gap:6px;background:#FFFFFF;border-radius:999px;padding:7px 14px 7px 10px;text-decoration:none">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" stroke="#6B6B6B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span style="font-family:Geist;font-size:14px;line-height:20px;font-weight:500;color:#171717;letter-spacing:-0.01em">Case study</span>
+    </a>
+    <div style="display:flex;gap:28px;align-items:center">
+      <a class="tlink" href="/#selected-work" style="font-family:Geist;font-size:14px;line-height:20px;font-weight:500;color:#171717;text-decoration:none">Work</a>
+      <a class="tlink" href="/#about" style="font-family:Geist;font-size:14px;line-height:20px;font-weight:500;color:#8A8A8A;text-decoration:none">About</a>
+      <a class="tlink" href="https://drive.google.com/file/d/1wqoGYb3LiNcsQ3vEQ4oWZO1ju8Gm527q/view?usp=sharing" target="_blank" rel="noopener noreferrer" style="font-family:Geist;font-size:14px;line-height:20px;font-weight:500;color:#8A8A8A;text-decoration:none">Resume</a>
+    </div>
+  </div>
+  <div data-name="Hero visual slot" style="width:100%;max-width:1000px;aspect-ratio:1440/900;border-radius:20px;overflow:hidden;isolation:isolate;background:#FFFFFF;box-shadow:0 2px 6px rgba(60,30,40,.04),0 16px 48px -8px rgba(60,30,40,.12),0 40px 100px -24px rgba(60,30,40,.16)">
+    <video class="hero-video" id="heroVideo" src="/case-studies/hirebit/assets/video/hero.mp4" poster="/case-studies/hirebit/assets/video/hero-poster.webp" width="2000" height="1250" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="The redesigned dashboard. The manager's view loads, a decision opens, and it scrolls to Team load and This month. Then the recruiter's view loads, an item opens, and it scrolls to Today and Your month."></video>
+    <script>if(matchMedia('(prefers-reduced-motion: reduce)').matches){const v=document.getElementById('heroVideo');v.removeAttribute('autoplay');v.preload='none';}</script>
+  </div>
+</div>
+<div data-name="Intro" class="sp-intro" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:56px">
+  <div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:0px">
+    <div data-name="Tags" style="display:flex;gap:6px;padding-bottom:18px;flex-wrap:wrap">
+      <div class="chip"><span>2026</span></div>
+      <div class="chip"><span>AI</span></div>
+      <div class="chip"><span>Recruitment</span></div>
+    </div>
+    <h1 style="font-family:Geist;font-size:36px;line-height:44px;font-weight:600;letter-spacing:-0.03em;color:#171717;width:100%;max-width:880px">An AI that works overnight, and a dashboard that hands the decisions back</h1>
+    <p style="font-family:Geist;font-size:18px;line-height:30px;letter-spacing:-0.011em;color:#6B6B6B;width:100%;max-width:640px;padding-top:14px">I redesigned the recruitment dashboard I designed in 2023. AI does the reading overnight, and each person gets the decisions only they can make.</p>
+  </div>
+</div>
+<div data-name="Fact tiles" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:40px"><div class="facts" style="display:flex;gap:5px;align-items:stretch;width:100%;max-width:880px"><div class="fact" style="flex:1 1 170px"><span class="fact-l">Role</span><span class="fact-v">Product designer</span></div><div class="fact" style="flex:1 1 170px"><span class="fact-l">Team</span><span class="fact-v">Solo</span></div><div class="fact" style="flex:1 1 170px"><span class="fact-l">Date</span><span class="fact-v">December 2026</span></div><div class="fact" style="flex:1 1 200px"><span class="fact-l">Platform</span><span class="fact-v">Web, recruitment SaaS</span></div></div><p data-name="Confidentiality note" style="display:flex;gap:7px;align-items:flex-start;width:100%;max-width:880px;padding-top:14px;font-family:Geist;font-size:13px;line-height:20px;letter-spacing:-0.005em;color:#A3A3A3"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:3.5px"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><span>A self-initiated redesign of my 2023 work. Hirebit and every name and number here are fictional.</span></p></div>
+<div data-name="At a glance" class="sp-xl" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:140px"><div class="gl" style="width:100%;max-width:880px">
+<div class="gl-head"><span class="gl-title">At a glance</span></div>
+<div class="gl-bento">
+<div class="gl-card gl-apricot gl-tall"><span class="gl-lb">Key decision</span><p class="gl-h">AI output sits inside the list each person already works from, labelled with its source, and nothing is sent without a person.</p>
+<div class="mk" aria-hidden="true"><div class="mk-card">
+<div class="mk-r on"><span class="mk-ic"><i></i></span><span class="mk-tx"><b style="width:82%"></b><b style="width:58%"></b></span><span class="mk-job">Screening</span></div>
+<div class="mk-r"><span class="mk-ic"><i></i></span><span class="mk-tx"><b style="width:70%"></b><b style="width:46%"></b></span><span class="mk-job">Follow-ups</span></div>
+<div class="mk-r"><span class="mk-ic"><i></i></span><span class="mk-tx"><b style="width:76%"></b><b style="width:52%"></b></span><span class="mk-job">Client updates</span></div>
+<div class="mk-foot"><span class="mk-note">Draft, waiting for you</span><span class="mk-btn">Approve</span></div>
+</div></div></div>
+<div class="gl-card gl-grey"><span class="gl-lb">Problem</span><p class="gl-h2">My 2023 dashboard showed eight equal numbers and left the analysis to people.</p></div>
+<div class="gl-card gl-lilac"><span class="gl-lb">Outcome</span><span class="gl-num">8 → 4</span><p class="gl-t">Eight equally weighted dashboard numbers reorganised into four action-oriented groups, helping managers and recruiters see what needs attention first.</p></div>
+<div class="gl-card gl-sand gl-wide"><span class="gl-lb">What I did</span><p class="gl-h2">Audited my 2023 dashboard, looked at how trusted AI tools show their work, and redesigned it for the recruitment manager and the recruiter.</p></div>
+</div>
+</div></div>
+<div data-name="The problem" class="sp-xl" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:140px">
+  <div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:16px">
+    <span class="sec-l">The problem</span>
+    <h2 class="h2">My 2023 dashboard reported. <span class="gt">It never decided.</span></h2>
+    <div class="split cols" style="display:flex;justify-content:space-between;padding-top:24px">
+      <div style="display:flex;flex-direction:column;gap:20px;width:100%;max-width:420px">
+        <p class="p17">In 2023 I designed the dashboard for Hirebit, a recruitment platform for agencies. Agencies fill roles for client companies and earn a fee when a candidate joins, so a missed deadline is money at risk.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:20px;width:100%;max-width:420px">
+        <p class="p17">It opened on eight numbers of equal weight. A manager could see that 12 offers went out, but not which client was about to slip. So the work stayed manual: opening boards, comparing numbers and chasing recruiters. People spent more time reading the dashboard than acting on it.</p>
+      </div>
+    </div>
+  </div>
+</div>
+<div data-name="Before screen" class="sp-m" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:72px;gap:32px">
+  <div class="split before" style="display:flex;gap:40px;width:100%;max-width:880px;align-items:flex-start">
+    <div class="vis" data-name="Before visual slot" style="width:100%;max-width:560px;aspect-ratio:560/380;border-radius:16px;flex-shrink:0">
+      <div class="screen fit"><img src="/case-studies/hirebit/assets/screens/before-2023@1x.webp" srcset="/case-studies/hirebit/assets/screens/before-2023@1x.webp 1x, /case-studies/hirebit/assets/screens/before-2023@2x.webp 2x" width="1440" height="900" loading="lazy" decoding="async" alt="The 2023 dashboard: eight number tiles of the same size, a donut of openings by stage, and a table of boards."></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:20px;width:100%;max-width:280px;padding-top:8px">
+      <div class="note"><div class="note-n">1</div><span>Eight numbers, all the same weight</span></div>
+      <div class="note"><div class="note-n">2</div><span>Activity counted, not outcomes</span></div>
+      <div class="note"><div class="note-n">3</div><span>No next step, so the analysis is manual</span></div>
+    </div>
+  </div>
+</div>
+<div data-name="Problem statement" class="sp-xl" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:140px">
+  <div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:16px">
+    <span class="sec-l">Problem statement</span>
+    <p class="reveal" data-name="Statement text" aria-label="Managers and recruiters open a dashboard full of numbers and still have to work out what needs them, so slipping deadlines and quiet candidates are found late, when the fee is already at risk."><span class="rw" data-to="#171717">Managers</span> <span class="rw" data-to="#171717">and</span> <span class="rw" data-to="#171717">recruiters</span> <span class="rw" data-to="#171717">open</span> <span class="rw" data-to="#171717">a</span> <span class="rw" data-to="#171717">dashboard</span> <span class="rw" data-to="#171717">full</span> <span class="rw" data-to="#171717">of</span> <span class="rw" data-to="#171717">numbers</span><span class="ri ri-ink" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span> <span class="rw" data-to="#171717">and</span> <span class="rw" data-to="#171717">still</span> <span class="rw" data-to="#171717">have</span> <span class="rw" data-to="#171717">to</span> <span class="gt"><span class="rw" data-to="gt">work</span> <span class="rw" data-to="gt">out</span> <span class="rw" data-to="gt">what</span> <span class="rw" data-to="gt">needs</span> <span class="rw" data-to="gt">them,</span></span> <span class="rw" data-to="#525252">so</span> <span class="rw" data-to="#525252">slipping</span> <span class="rw" data-to="#525252">deadlines</span><span class="ri ri-red" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/></svg></span> <span class="rw" data-to="#525252">and</span> <span class="rw" data-to="#525252">quiet</span> <span class="rw" data-to="#525252">candidates</span> <span class="rw" data-to="#525252">are</span> <span class="rw" data-to="#525252">found</span> <span class="rw" data-to="#525252">late,</span> <span class="rw" data-to="#525252">when</span> <span class="rw" data-to="#525252">the</span> <span class="rw" data-to="#525252">fee</span><span class="ri ri-org" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12M6 9h12M14 4c3 0 3 10-4 10H6l8 7"/></svg></span> <span class="rw" data-to="#525252">is</span> <span class="rw" data-to="#525252">already</span> <span class="rw" data-to="#525252">at</span> <span class="rw" data-to="#525252">risk.</span></p>
+  </div>
+</div>
+<div data-name="Our bet" class="sp-xl" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:140px"><div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:24px"><span class="sec-l">Our bet</span>
+<p class="p17" style="max-width:640px">By 2026, AI can rank 430 applicants and draft the follow-ups overnight. So the question changed from <span class="em">"where does AI go on the dashboard?"</span> to <span class="em">"what should each person do first on Monday?"</span></p>
+<div class="bet">
+<div class="bet-c bet-apricot"><span class="tag8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C2551B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>We believed</span><p>If AI does the reading and the dashboard groups its work by what each person has to do, managers and recruiters will act on what matters first instead of working it out from numbers.</p></div>
+<div class="bet-c bet-lilac"><span class="tag8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B5391" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>Success looks like</span><p>The first right action within two minutes of opening, and AI drafts approved without heavy edits.</p></div>
+</div>
+<div class="src-w"><p class="src"><span>Borrowed from</span> Ashby, Ramp, Superhuman and Linear. Each puts AI output inside the list people already use, gives a reason and asks for one decision.</p><p class="cap-t">Four examples from nine AI products reviewed.</p></div>
+</div></div>
+<div data-name="The risk" class="sp-xl" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:140px">
+  <div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:16px">
+    <span class="sec-l">The risk</span>
+    <p class="p17" style="width:100%;max-width:640px;border-left:2px solid #E8E8E6;padding-left:20px"><span style="color:#171717;font-weight:500">An AI that acts on its own could send the wrong message to a client.</span> <span style="color:#6B6B6B">An agency lives on its client relationships, so one wrong message costs more than any time saved. So the AI only drafts and suggests, and a person approves everything that leaves.</span></p>
+  </div>
+</div>
+<div data-name="Key decisions label" class="sp-xl" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:140px"><div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:16px"><span class="sec-l">Key decisions</span><p class="p17" style="max-width:640px">Tap a principle to see where it shows up in the screen.</p></div></div>
+
+<div data-name="Decision 1" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:40px;gap:40px"><div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:20px"><div class="chips"><div class="chip"><span>Decision 1</span></div><div class="lw"><button type="button" class="law press" aria-expanded="false" aria-controls="lp-hick"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5h6a3 3 0 0 1 3 3v11a2 2 0 0 0-2-2h-7z"/><path d="M21.5 5.5h-6a3 3 0 0 0-3 3v11a2 2 0 0 1 2-2h7z"/></svg>Hick&#x27;s Law<svg class="law-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="lp" id="lp-hick" role="region" aria-label="Hick&#x27;s Law" hidden><span class="lp-k">Design principle</span><span class="lp-t">Hick&#x27;s Law</span><p>The more options people see at once, the longer they take to choose.</p><p class="lp-w"><b><i></i>In this screen</b> Four tiles split the morning into a few groups. Clicking one cuts the list to just that group.</p></div></div></div><h3 class="h3">Group by what you do, not by what the data is</h3>
+<div class="split dec" style="display:flex;justify-content:space-between;align-items:flex-start"><div style="display:flex;flex-direction:column;gap:16px;width:100%;max-width:540px"><p class="p17">2023 grouped by data: openings, offers, interviews. Now the work is grouped by the action it needs. The manager sees Decisions to make and Updates to approve. The recruiter sees Ready to review, People to follow up and Messages to approve. Each group is a tile with a count, and clicking it cuts the list to that group.</p></div><div class="trade"><span class="tag8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A8792F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16"/><path d="M8 20h8"/><path d="M4 7h16"/><path d="M6 7 3 13.5a3 3 0 0 0 6 0Z"/><path d="M18 7l-3 6.5a3 3 0 0 0 6 0Z"/></svg>Trade-off</span><span>Totals that aren&#x27;t an action moved below the list. It&#x27;s less of a report.</span></div></div></div>
+<div class="vis" style="position:relative;width:100%;max-width:1040px;aspect-ratio:1040/640;border-radius:20px;flex-shrink:0"><div class="screen fit"><img src="/case-studies/hirebit/assets/screens/m-filter@1x.webp" srcset="/case-studies/hirebit/assets/screens/m-filter@1x.webp 1x, /case-studies/hirebit/assets/screens/m-filter@2x.webp 2x" width="1440" height="900" loading="lazy" decoding="async" alt="Decisions to make is selected: the list shows only its 3 items, with the first decision open on the right."><span class="hl" aria-hidden="true" style="left:19%;top:9.1%;width:78.6%;height:18.6%"></span></div></div></div>
+
+<div data-name="Decision 2" class="sp-l" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:120px;gap:40px"><div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:20px"><div class="chips"><div class="chip"><span>Decision 2</span></div><div class="lw"><button type="button" class="law press" aria-expanded="false" aria-controls="lp-match"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5h6a3 3 0 0 1 3 3v11a2 2 0 0 0-2-2h-7z"/><path d="M21.5 5.5h-6a3 3 0 0 0-3 3v11a2 2 0 0 1 2-2h7z"/></svg>Match between the system and the real world<svg class="law-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="lp" id="lp-match" role="region" aria-label="Match between the system and the real world" hidden><span class="lp-k">Design principle</span><span class="lp-t">Match between the system and the real world</span><p>Use the words and order people already work in.</p><p class="lp-w"><b><i></i>In this screen</b> The same late opening reads as a decision for the manager and a task for the recruiter, and each card ends with the other side.</p></div></div></div><h3 class="h3">One event, two views</h3>
+<div class="split dec" style="display:flex;justify-content:space-between;align-items:flex-start"><div style="display:flex;flex-direction:column;gap:16px;width:100%;max-width:540px"><p class="p17">A client deadline slips. For the manager, it's a decision: move the opening to someone with room, or keep it. For the recruiter, it's a task: review the 12 strong candidates and submit. Both see the same event in their own terms, and each card ends with the other person's side, so nobody has to ask.</p></div><div class="trade"><span class="tag8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A8792F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16"/><path d="M8 20h8"/><path d="M4 7h16"/><path d="M6 7 3 13.5a3 3 0 0 0 6 0Z"/><path d="M18 7l-3 6.5a3 3 0 0 0 6 0Z"/></svg>Trade-off</span><span>Both views must change together. When the manager moves the opening, the recruiter&#x27;s card says so.</span></div></div></div>
+<div class="duo" style="display:flex;gap:16px;width:100%;max-width:1040px">
+<div style="display:flex;flex-direction:column;gap:14px;width:100%;max-width:512px"><div class="vis" style="position:relative;width:100%;max-width:512px;aspect-ratio:3/2;border-radius:20px;flex-shrink:0"><div class="screen fit"><img src="/case-studies/hirebit/assets/screens/m-detail@1x.webp" srcset="/case-studies/hirebit/assets/screens/m-detail@1x.webp 1x, /case-studies/hirebit/assets/screens/m-detail@2x.webp 2x" width="1440" height="900" loading="lazy" decoding="async" alt="The manager&#x27;s view: the late opening as a decision, with the suggested move, the option to keep it, and the recruiter&#x27;s side at the bottom."><span class="hl" aria-hidden="true" style="left:48.8%;top:75.3%;width:47.1%;height:11.3%"></span></div></div><div class="cap"><span class="cap-l cap-on">Manager</span><span class="cap-t">A decision, with the recruiter's side below.</span></div></div>
+<div style="display:flex;flex-direction:column;gap:14px;width:100%;max-width:512px"><div class="vis" style="position:relative;width:100%;max-width:512px;aspect-ratio:3/2;border-radius:20px;flex-shrink:0"><div class="screen fit"><img src="/case-studies/hirebit/assets/screens/r-detail@1x.webp" srcset="/case-studies/hirebit/assets/screens/r-detail@1x.webp 1x, /case-studies/hirebit/assets/screens/r-detail@2x.webp 2x" width="1440" height="900" loading="lazy" decoding="async" alt="The recruiter&#x27;s view: the shortlist is ready, 12 strong out of 430, with the manager&#x27;s side noting the opening is 9 days late."><span class="hl" aria-hidden="true" style="left:48.8%;top:63.4%;width:47.1%;height:11%"></span></div></div><div class="cap"><span class="cap-l cap-on">Recruiter</span><span class="cap-t">The same deadline, as 12 candidates to review.</span></div></div>
+</div></div>
+
+<div data-name="Decision 3" class="sp-l" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:120px;gap:40px"><div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:20px"><div class="chips"><div class="chip"><span>Decision 3</span></div><div class="lw"><button type="button" class="law press" aria-expanded="false" aria-controls="lp-control"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5h6a3 3 0 0 1 3 3v11a2 2 0 0 0-2-2h-7z"/><path d="M21.5 5.5h-6a3 3 0 0 0-3 3v11a2 2 0 0 1 2-2h7z"/></svg>User control and freedom<svg class="law-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="lp" id="lp-control" role="region" aria-label="User control and freedom" hidden><span class="lp-k">Design principle</span><span class="lp-t">User control and freedom</span><p>People need a clear way to say no, and to undo.</p><p class="lp-w"><b><i></i>In this screen</b> Calculated marks every number the AI worked out, and the option to keep things as they are sits beside every suggestion.</p></div></div></div><h3 class="h3">Nothing leaves without you</h3>
+<div class="split dec" style="display:flex;justify-content:space-between;align-items:flex-start"><div style="display:flex;flex-direction:column;gap:16px;width:100%;max-width:540px"><p class="p17">The AI drafts and suggests. People decide. Every number it worked out is marked Calculated. Every suggestion sits beside the option to keep things as they are, with what happens next: if nothing is submitted by Wednesday, it comes back. Messages wait for approval, and every action can be undone.</p></div><div class="trade"><span class="tag8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A8792F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16"/><path d="M8 20h8"/><path d="M4 7h16"/><path d="M6 7 3 13.5a3 3 0 0 0 6 0Z"/><path d="M18 7l-3 6.5a3 3 0 0 0 6 0Z"/></svg>Trade-off</span><span>One more click per message. For an agency, a wrong message to a client costs far more.</span></div></div></div>
+<div class="vis sq" style="position:relative;width:100%;max-width:1040px;aspect-ratio:1040/720;border-radius:20px;flex-shrink:0"><div class="screen fit"><img src="/case-studies/hirebit/assets/screens/m-decision@1x.webp" srcset="/case-studies/hirebit/assets/screens/m-decision@1x.webp 1x, /case-studies/hirebit/assets/screens/m-decision@2x.webp 2x" width="715" height="717" loading="lazy" decoding="async" alt="The decision open: why it&#x27;s slipping with three Calculated labels, the suggested move, and Keep with Priya below a divider."><span class="hl" aria-hidden="true" style="left:84.2%;top:27.6%;width:13.4%;height:11.8%"></span><span class="hl" aria-hidden="true" style="left:2%;top:71.6%;width:96%;height:10.6%"></span></div></div></div>
+
+<div data-name="Decision 4" class="sp-l" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:120px;gap:40px"><div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:20px"><div class="chips"><div class="chip"><span>Decision 4</span></div><div class="lw"><button type="button" class="law press" aria-expanded="false" aria-controls="lp-goal"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5h6a3 3 0 0 1 3 3v11a2 2 0 0 0-2-2h-7z"/><path d="M21.5 5.5h-6a3 3 0 0 0-3 3v11a2 2 0 0 1 2-2h7z"/></svg>Goal-gradient effect<svg class="law-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="lp" id="lp-goal" role="region" aria-label="Goal-gradient effect" hidden><span class="lp-k">Design principle</span><span class="lp-t">Goal-gradient effect</span><p>People speed up as a goal starts to look closer.</p><p class="lp-w"><b><i></i>In this screen</b> The month shows what&#x27;s left and the weekly pace to get there, and team load draws the line not to cross.</p></div></div></div><h3 class="h3">Numbers that say what they mean</h3>
+<div class="split dec" style="display:flex;justify-content:space-between;align-items:flex-start"><div style="display:flex;flex-direction:column;gap:16px;width:100%;max-width:540px"><p class="p17">"3 of 8 joined" doesn't say whether the month is on track. So each number carries its meaning. The gauge says "Slightly behind pace: 5 more joins in 17 days". Team load draws a capacity line at 8 openings. The recruiter sees "6 submissions to go", about 2 to 3 a week.</p></div><div class="trade"><span class="tag8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A8792F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16"/><path d="M8 20h8"/><path d="M4 7h16"/><path d="M6 7 3 13.5a3 3 0 0 0 6 0Z"/><path d="M18 7l-3 6.5a3 3 0 0 0 6 0Z"/></svg>Trade-off</span><span>Pace is an estimate, so it&#x27;s worded as the pace needed, never as a forecast.</span></div></div></div>
+<div style="display:flex;flex-direction:column;gap:16px;width:100%;max-width:1040px">
+<div style="display:flex;flex-direction:column;gap:14px"><div class="vis wide" style="position:relative;width:100%;aspect-ratio:1040/420;border-radius:20px"><div class="screen fit"><img src="/case-studies/hirebit/assets/screens/m-cards@1x.webp" srcset="/case-studies/hirebit/assets/screens/m-cards@1x.webp 1x, /case-studies/hirebit/assets/screens/m-cards@2x.webp 2x" width="1146" height="370" loading="lazy" decoding="async" alt="The manager&#x27;s team load and month: openings per recruiter against a capacity line of 8, and a gauge at 3 of 8 joined with Slightly behind pace under it."><span class="hl" aria-hidden="true" style="left:30.4%;top:17.5%;width:3.6%;height:43%"></span><span class="hl" aria-hidden="true" style="left:52%;top:67.5%;width:45.3%;height:24.5%"></span></div></div><div class="cap"><span class="cap-l cap-on">Manager</span><span class="cap-t">Capacity as a line, and the pace the month needs.</span></div></div>
+<div style="display:flex;flex-direction:column;gap:14px"><div class="vis wide" style="position:relative;width:100%;aspect-ratio:1040/450;border-radius:20px"><div class="screen fit"><img src="/case-studies/hirebit/assets/screens/r-cards@1x.webp" srcset="/case-studies/hirebit/assets/screens/r-cards@1x.webp 1x, /case-studies/hirebit/assets/screens/r-cards@2x.webp 2x" width="1146" height="408" loading="lazy" decoding="async" alt="The recruiter&#x27;s day and month: interviews on a timeline, and 6 submissions to go."><span class="hl" aria-hidden="true" style="left:50.6%;top:15%;width:46.6%;height:13.5%"></span></div></div><div class="cap"><span class="cap-l cap-on">Recruiter</span><span class="cap-t">One number to chase, and the weekly pace to get there.</span></div></div>
+</div></div>
+
+<div data-name="Turning point" class="sp-xl" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:140px;gap:40px"><div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:16px"><span class="sec-l">The turning point</span><h2 class="h2">Four layouts on one dataset, then one choice</h2><p class="p17" style="max-width:640px">Instead of redrawing one screen, I tried four layouts on the same data and the same Monday. The briefing and inbox won: fastest to triage, with the next step always in view.</p></div>
+<div class="evo">
+<div class="evo-s"><div class="evo-h"><span class="evo-n">2023</span><span class="evo-t">A report</span></div><div class="vis"><div class="screen fit"><img src="/case-studies/hirebit/assets/screens/before-2023@1x.webp" srcset="/case-studies/hirebit/assets/screens/before-2023@1x.webp 1x, /case-studies/hirebit/assets/screens/before-2023@2x.webp 2x" width="1440" height="900" loading="lazy" decoding="async" alt="2023: the report dashboard with eight number tiles."></div></div></div>
+<div class="evo-s"><div class="evo-h"><span class="evo-n">November</span><span class="evo-t">AI on top</span></div><div class="vis"><div class="screen fit"><img src="/case-studies/hirebit/assets/screens/nov-brief@1x.webp" srcset="/case-studies/hirebit/assets/screens/nov-brief@1x.webp 1x, /case-studies/hirebit/assets/screens/nov-brief@2x.webp 2x" width="1440" height="900" loading="lazy" decoding="async" alt="November: an AI brief added on top of the old structure."></div></div></div>
+<div class="evo-s"><div class="evo-h"><span class="evo-n">December</span><span class="evo-t">Four layouts, one dataset</span></div><div class="evo-g">
+<div class="vis no"><div class="screen fit"><img src="/case-studies/hirebit/assets/screens/layout-1@1x.webp" srcset="/case-studies/hirebit/assets/screens/layout-1@1x.webp 1x, /case-studies/hirebit/assets/screens/layout-1@2x.webp 2x" width="1440" height="900" loading="lazy" decoding="async" alt="Layout 1: one thing at a time."></div></div>
+<div class="vis yes"><span class="evo-pick">Chosen</span><div class="screen fit"><img src="/case-studies/hirebit/assets/screens/layout-2@1x.webp" srcset="/case-studies/hirebit/assets/screens/layout-2@1x.webp 1x, /case-studies/hirebit/assets/screens/layout-2@2x.webp 2x" width="1440" height="900" loading="lazy" decoding="async" alt="Layout 2, chosen: briefing and inbox."></div></div>
+<div class="vis no"><div class="screen fit"><img src="/case-studies/hirebit/assets/screens/layout-3@1x.webp" srcset="/case-studies/hirebit/assets/screens/layout-3@1x.webp 1x, /case-studies/hirebit/assets/screens/layout-3@2x.webp 2x" width="1440" height="900" loading="lazy" decoding="async" alt="Layout 3: the day planned around interviews."></div></div>
+<div class="vis no"><div class="screen fit"><img src="/case-studies/hirebit/assets/screens/layout-4@1x.webp" srcset="/case-studies/hirebit/assets/screens/layout-4@1x.webp 1x, /case-studies/hirebit/assets/screens/layout-4@2x.webp 2x" width="1440" height="900" loading="lazy" decoding="async" alt="Layout 4: a dense workbench."></div></div>
+</div></div>
+<div class="evo-s"><div class="evo-h"><span class="evo-n">Final</span><span class="evo-t">Briefing and inbox</span></div><div class="vis"><div class="screen fit"><img src="/case-studies/hirebit/assets/screens/m-top@1x.webp" srcset="/case-studies/hirebit/assets/screens/m-top@1x.webp 1x, /case-studies/hirebit/assets/screens/m-top@2x.webp 2x" width="1440" height="900" loading="lazy" decoding="async" alt="Final: the manager dashboard."></div></div></div>
+</div></div>
+
+<div data-name="Final design" class="sp-xl" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:140px;gap:32px"><div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:16px"><span class="sec-l">Final design</span><h2 class="h2">One dashboard, two roles. Try it.</h2><p class="p17" style="max-width:640px">Switch between the manager and the recruiter, open any item, and scroll inside the screen for the team view and the month.</p></div>
+<div class="live-wrap">
+<div class="live-bar"><div class="rs" role="group" aria-label="Show the dashboard as"><button type="button" class="press" data-role="manager" aria-pressed="true">Manager</button><button type="button" class="press" data-role="recruiter" aria-pressed="false">Recruiter</button></div><a class="live-open press" href="/case-studies/hirebit/prototype/index.html?role=manager" target="_blank" rel="noopener">Open full screen<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></div>
+<div class="live" data-name="Live dashboard"><div class="live-screen"><iframe title="Hirebit dashboard, manager view" src="/case-studies/hirebit/prototype/index.html?role=manager" loading="lazy" width="1440" height="900"></iframe></div></div>
+<div class="live-fb"><div class="vis" style="position:relative;width:100%;aspect-ratio:3/2;border-radius:16px"><div class="screen fit"><img src="/case-studies/hirebit/assets/screens/m-top@1x.webp" srcset="/case-studies/hirebit/assets/screens/m-top@1x.webp 1x, /case-studies/hirebit/assets/screens/m-top@2x.webp 2x" width="1440" height="900" loading="lazy" decoding="async" alt="The manager dashboard."></div></div><p class="cap-t">The interactive version needs a wider screen. Use Open full screen to try it.</p></div>
+</div></div>
+
+<div data-name="Outcome" class="sp-xl" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:140px"><div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:16px"><span class="sec-l">Outcome</span><h2 class="h2">Built to be acted on, not read</h2>
+<p class="p17" style="width:100%;max-width:640px;padding-top:8px">These come from the design itself. It hasn't been tested with agencies yet.</p>
+<div class="ocols">
+<div class="ocol"><span class="oic" style="color:#C2551B"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span><span class="ot">8 equal numbers to 4 groups to act on</span><p>The first view, for each role.</p></div>
+<div class="ocol"><span class="oic" style="color:#5B5391"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/></svg></span><span class="ot">Every AI item shows its source</span><p>The job that prepared it, and Calculated on every number it worked out.</p></div>
+<div class="ocol"><span class="oic" style="color:#A87A2E"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8.2 7.5 9.5 4.3-1.3 7.5-5 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="ot">0 messages sent without a person</span><p>Drafts wait for approval, and every action can be undone.</p></div>
+</div>
+<div class="measure"><span class="measure-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/><path d="M16 8h4v4"/></svg></span><p>Expected: slipping clients found earlier, and less time spent reading numbers. Not yet measured. I'd track <mark>time to the first right action</mark>, <mark>drafts approved without heavy edits</mark> and <mark>decisions cleared the same day</mark>, starting with 5 sessions with agency managers and recruiters.</p></div></div></div>
+
+<div data-name="Takeaways" class="sp-xl" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:140px"><div style="display:flex;flex-direction:column;width:100%;max-width:880px;gap:24px"><span class="sec-l">Takeaways</span><div class="tk">
+<div class="tk-c tk-apricot"><span class="tk-n">01</span><span class="tk-t">Design for the Monday, not the data.</span><p>In 2023 I designed for the numbers. This time I designed for what each person does first.</p></div>
+<div class="tk-c tk-lilac"><span class="tk-n">02</span><span class="tk-t">AI belongs inside the work.</span><p>In the list people already use, with a reason and one decision, not in a panel of its own.</p></div>
+<div class="tk-c tk-sand"><span class="tk-n">03</span><span class="tk-t">What I don't know</span><p>Whether a manager trusts a suggested reassignment when the data is real.</p></div>
+</div></div></div>
+<div data-name="Footer" class="sp-l" style="display:flex;flex-direction:column;align-items:center;width:100%;padding-top:120px;padding-bottom:40px"><div class="foot" style="display:flex;justify-content:space-between;align-items:center;width:100%;max-width:1344px;border-top:1px solid #EDEDEB;padding-top:24px"><span style="font-family:Geist;font-size:14px;line-height:20px;color:#8A8A8A">© 2026 Athul Krishna</span><div style="display:flex;gap:24px"><a class="tlink" href="mailto:athul.krishkk@gmail.com" style="font-family:Geist;font-size:14px;line-height:20px;color:#525252;text-decoration:none">Email</a><a class="tlink" href="https://www.linkedin.com/in/athulkrishnakk/" target="_blank" rel="noopener noreferrer" style="font-family:Geist;font-size:14px;line-height:20px;color:#525252;text-decoration:none">LinkedIn</a><a class="tlink" href="https://medium.com/@athul.krishna" target="_blank" rel="noopener noreferrer" style="font-family:Geist;font-size:14px;line-height:20px;color:#525252;text-decoration:none">Medium</a><a class="tlink" href="https://www.behance.net/Athulkrishkk" target="_blank" rel="noopener noreferrer" style="font-family:Geist;font-size:14px;line-height:20px;color:#525252;text-decoration:none">Behance</a></div></div></div></main>
+
+<script>
+/* Problem statement: words fill in as it scrolls up, the key phrase settles into the brand gradient, each icon pops in after its word. Done by the time it reaches the middle of the screen. */
+(function(){const p=document.querySelector('.board .reveal');if(!p)return;
+  const ws=[...p.querySelectorAll('.rw')],N=ws.length,from=[217,217,214];
+  const clip=CSS.supports('-webkit-background-clip','text')||CSS.supports('background-clip','text');
+  const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+  const g=p.querySelector('.gt'),gc=g?hex('#'+getComputedStyle(g).color.match(/\d+/g).slice(0,3).map(v=>(+v).toString(16).padStart(2,'0')).join('')):null;
+  const to=ws.map(w=>w.dataset.to==='gt'?(clip?null:gc):hex(w.dataset.to));
+  const tiles=[...p.querySelectorAll('.ri,.xl-tile')].map(t=>[t,ws.filter(w=>w.compareDocumentPosition(t)&4).length-1]);
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;let raf=0;
+  function draw(){raf=0;
+    const r=p.getBoundingClientRect(),vh=window.innerHeight;
+    let t=still?1:(vh*0.9-r.top)/(vh*0.42);t=Math.max(0,Math.min(1,t));
+    const f=t*(N+2);
+    ws.forEach((w,i)=>{const k=Math.max(0,Math.min(1,f-i));
+      if(to[i])w.style.color='rgb('+from.map((v,j)=>Math.round(v+(to[i][j]-v)*k))+')';
+      else w.style.webkitTextFillColor='rgba(217,217,214,'+(1-k).toFixed(3)+')';});
+    let xl=false;tiles.forEach(([el,i])=>{const on=f-i>0.6;el.classList.toggle('on',on);if(on&&el.classList.contains('xl-tile'))xl=true;});
+    p.classList.toggle('xl-on',xl);}
+  const go=()=>{if(!raf)raf=requestAnimationFrame(draw);};
+  window.addEventListener('scroll',go,{passive:true});window.addEventListener('resize',go);draw();})();
+
+
+/* Design principle pills: open a short note and outline where it shows up in the screen */
+(function(){const pills=[...document.querySelectorAll('.law')];let cur=null;
+  function close(b,focus){if(!b)return;const p=document.getElementById(b.getAttribute('aria-controls'));
+    b.setAttribute('aria-expanded','false');p.classList.remove('open');
+    b.closest('[data-name^="Decision"]').classList.remove('hl-on');
+    setTimeout(()=>{if(b.getAttribute('aria-expanded')==='false')p.hidden=true;},200);
+    if(focus)b.focus();cur=null;}
+  function open(b){if(cur&&cur!==b)close(cur);const p=document.getElementById(b.getAttribute('aria-controls'));
+    p.hidden=false;b.setAttribute('aria-expanded','true');
+    void p.offsetWidth;p.classList.add('open');
+    b.closest('[data-name^="Decision"]').classList.add('hl-on');cur=b;}
+  pills.forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();b.getAttribute('aria-expanded')==='true'?close(b):open(b);}));
+  document.addEventListener('click',e=>{if(cur&&!e.target.closest('.lp'))close(cur);});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)close(cur,true);});
+})();
+
+/* Final design: the real dashboard at 1440 x 900, scaled to fit, with a role switch */
+(function(){const live=document.querySelector('.live');if(!live)return;
+  const sc=live.querySelector('.live-screen'),fr=sc.querySelector('iframe'),link=document.querySelector('.live-open');
+  const fit=()=>{fr.style.transform='scale('+(sc.clientWidth/1440)+')';};
+  new ResizeObserver(fit).observe(sc);fit();
+  document.querySelectorAll('.rs button').forEach(b=>b.addEventListener('click',()=>{
+    if(b.getAttribute('aria-pressed')==='true')return;
+    document.querySelectorAll('.rs button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    const r=b.dataset.role,u='/case-studies/hirebit/prototype/index.html?role='+r;
+    fr.src=u;fr.title='Hirebit dashboard, '+r+' view';link.href=u;}));
+})();
+</script>
+<script>
+/* Section nav: dashes on the left, the current section is the long dark one */
+(function(){
+  const nav=document.getElementById('nav');
+  const S=[["Overview","Intro"],["Problem","The problem"],["Our bet","Our bet"],["Key decisions","Key decisions label"],["Turning point","Turning point"],["Final design","Final design"],["Outcome","Outcome"],["Takeaways","Takeaways"]]
+    .map(([l,n])=>[l,document.querySelector('.board [data-name="'+n+'"]')]).filter(x=>x[1]);
+  const still=matchMedia('(prefers-reduced-motion: reduce)');
+  S.forEach(([l,el])=>{const a=document.createElement('a');a.href='#';a.setAttribute('aria-label',l);
+    a.innerHTML='<span class="ln"></span><span class="lb">'+l+'</span>';
+    a.onclick=e=>{e.preventDefault();window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-40,behavior:still.matches?'auto':'smooth'});};
+    nav.appendChild(a);});
+  const links=[...nav.querySelectorAll('a')];let raf=0;
+  function spy(){raf=0;let cur=0;const vh=window.innerHeight;
+    S.forEach(([l,el],i)=>{if(el.getBoundingClientRect().top<vh*0.4)cur=i;});
+    links.forEach((a,i)=>{a.classList.toggle('on',i===cur);if(i===cur)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});
+    nav.classList.toggle('show',S[0][1].getBoundingClientRect().top<vh*0.6);}
+  const go=()=>{if(!raf)raf=requestAnimationFrame(spy);};
+  window.addEventListener('scroll',go,{passive:true});window.addEventListener('resize',go);spy();
+})();
+
+
+/* No white top fade over the grey band while at the very top */
+(function(){const f=document.querySelector('.fade.top');if(!f)return;const t=()=>f.classList.toggle('at-top',window.scrollY<24);window.addEventListener('scroll',t,{passive:true});t();})();
+
+</script>
+<script>
+/* Expand any screen frame into a full-screen viewer. Frames in the same section step with the arrows. */
+(function(){
+  const frames=[...document.querySelectorAll('.vis')].filter(v=>v.querySelector('img'));
+  if(!frames.length) return;
+  const ico={
+    expand:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>',
+    close:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+    prev:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>',
+    next:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>'
+  };
+  frames.forEach(v=>{
+    const img=v.querySelector('img');
+    const two=(img.getAttribute('srcset')||'').match(/(\S+)\s+2x/);
+    v._full=v.dataset.full||(two&&two[1])||img.getAttribute('src');
+    v._alt=v.dataset.alt||img.alt||'';
+    const sec=v.parentElement.closest('[data-name]');
+    v._group=sec?sec.dataset.name:'';
+    v.classList.add('zoomable');
+    const b=document.createElement('button');
+    b.type='button';b.className='vis-x';b.setAttribute('aria-label','View full screen');b.innerHTML=ico.expand;
+    v.appendChild(b);
+    v.addEventListener('click',()=>open(v));
+  });
+  const small=()=>frames.forEach(v=>v.classList.toggle('vis-sm',v.clientWidth<420));
+  small();addEventListener('resize',small);
+
+  const lb=document.createElement('div');
+  lb.className='vw';lb.hidden=true;lb.setAttribute('role','dialog');lb.setAttribute('aria-modal','true');lb.setAttribute('aria-label','Screen viewer');
+  lb.innerHTML='<img class="vw-img" alt=""><button type="button" class="vw-close" aria-label="Close">'+ico.close+'</button>'
+    +'<div class="vw-bar"><button type="button" class="vw-prev" aria-label="Previous screen">'+ico.prev+'</button><span class="vw-count" aria-live="polite"></span><button type="button" class="vw-next" aria-label="Next screen">'+ico.next+'</button></div>';
+  document.body.appendChild(lb);
+  const im=lb.querySelector('.vw-img'),bar=lb.querySelector('.vw-bar'),cnt=lb.querySelector('.vw-count'),
+        bPrev=lb.querySelector('.vw-prev'),bNext=lb.querySelector('.vw-next'),bClose=lb.querySelector('.vw-close');
+  let group=[],i=0,last=null,timer=0;
+
+  function show(n,fade){
+    i=n;const f=group[i];
+    const set=()=>{im.src=f._full;im.alt=f._alt;};
+    if(fade){im.classList.add('swap');setTimeout(()=>{set();im.decode().catch(()=>{}).then(()=>im.classList.remove('swap'));},120);}else set();
+    bar.hidden=group.length<2;cnt.textContent=(i+1)+' / '+group.length;
+    bPrev.disabled=i===0;bNext.disabled=i===group.length-1;
+    const nx=group[i+1];if(nx){const p=new Image();p.src=nx._full;}
+  }
+  function open(v){
+    group=frames.filter(f=>f._group===v._group);
+    last=document.activeElement;clearTimeout(timer);
+    show(group.indexOf(v),false);
+    lb.hidden=false;document.documentElement.style.overflow='hidden';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>lb.classList.add('open')));
+    bClose.focus({preventScroll:true});
+  }
+  function close(){
+    lb.classList.remove('open');document.documentElement.style.overflow='';
+    timer=setTimeout(()=>{lb.hidden=true;im.removeAttribute('src');},240);
+    if(last&&last.focus) last.focus({preventScroll:true});
+  }
+  const step=d=>{const n=i+d;if(n>=0&&n<group.length) show(n,true);};
+  bClose.addEventListener('click',close);
+  bPrev.addEventListener('click',()=>step(-1));
+  bNext.addEventListener('click',()=>step(1));
+  lb.addEventListener('click',e=>{if(e.target===lb) close();});
+  document.addEventListener('keydown',e=>{
+    if(lb.hidden) return;
+    if(e.key==='Escape'){e.preventDefault();close();}
+    else if(e.key==='ArrowLeft'){e.preventDefault();step(-1);}
+    else if(e.key==='ArrowRight'){e.preventDefault();step(1);}
+    else if(e.key==='Tab'){
+      const t=[bClose,bPrev,bNext].filter(b=>!b.disabled&&!b.closest('[hidden]'));
+      const k=t.indexOf(document.activeElement);
+      e.preventDefault();t[(k+(e.shiftKey?-1:1)+t.length)%t.length].focus();
+    }
+  });
+})();
+</script>
+<script>
+/* Looping clips further down play only while near the viewport */
+(()=>{const vs=document.querySelectorAll('video[data-inview]');if(!vs.length)return;
+const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){v.preload='auto';v.play().catch(()=>{})}else v.pause()}),{rootMargin:'300px 0px'});
+vs.forEach(v=>io.observe(v))})();
+</script>
+</body></html>

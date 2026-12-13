@@ -186,6 +186,16 @@ img,svg{max-width:100%}
 .vis:hover>.vis-x,.vis-x:focus-visible{opacity:1;background:#fff;color:#171717}
 .vis-x:active{transform:scale(.94)}
 .vis-x:focus-visible{outline:2px solid #171717;outline-offset:2px}
+/* Pause and play on screen recordings. Same chip as the expand button; the icon swaps with a short blur. */
+.vis-pp{transition:opacity .2s var(--ease-out),transform .2s var(--ease-out),background-color .2s,color .2s,box-shadow .2s}
+.vis-pp .pp-i{position:absolute;inset:0;display:grid;place-items:center;transition:opacity .2s var(--ease-out),transform .2s var(--ease-out),filter .2s var(--ease-out)}
+.vis-pp .pp-play svg{margin-left:2px}
+.vis-pp .pp-play,.vis-pp.is-paused .pp-pause{opacity:0;transform:scale(.5);filter:blur(2px)}
+.vis-pp.is-paused .pp-play{opacity:1;transform:none;filter:none}
+.vis-pp.is-paused{opacity:1;background:#fff;color:#171717}
+@media (hover:hover){.vis-pp:hover{opacity:1;background:#fff;color:#171717;transform:scale(1.08);box-shadow:0 0 0 1px rgba(20,45,50,.08),0 6px 16px -4px rgba(20,45,50,.22)}}
+.vis-pp:active{transform:scale(.94)}
+@media (prefers-reduced-motion:reduce){.vis-pp .pp-i{transition:opacity .15s ease;transform:none!important;filter:none!important}}
 .vw{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:72px 56px 112px;background:rgba(18,18,18,.94);opacity:0;transition:opacity .24s var(--ease-out)}
 .vw[hidden]{display:none}
 .vw.open{opacity:1}
@@ -594,7 +604,17 @@ img,svg{max-width:100%}
 <script>
 /* Looping clips further down play only while near the viewport */
 (()=>{const vs=document.querySelectorAll('video[data-inview]');if(!vs.length)return;
-const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){v.preload='auto';v.play().catch(()=>{})}else v.pause()}),{rootMargin:'300px 0px'});
+/* A pause and play chip on each clip. A clip paused here stays paused when scrolled back to. */
+const ico={pause:'<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5.5" y="4" width="4.5" height="16" rx="1.6"/><rect x="14" y="4" width="4.5" height="16" rx="1.6"/></svg>',
+play:'<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5.2v13.6a1.2 1.2 0 0 0 1.8 1l10.6-6.8a1.2 1.2 0 0 0 0-2L8.8 4.2A1.2 1.2 0 0 0 7 5.2z"/></svg>'};
+vs.forEach(v=>{const f=v.closest('.vis');if(!f)return;
+  const b=document.createElement('button');b.type='button';b.className='vis-x vis-pp';
+  b.innerHTML='<span class="pp-i pp-pause">'+ico.pause+'</span><span class="pp-i pp-play">'+ico.play+'</span>';
+  const sync=()=>{b.classList.toggle('is-paused',v.paused);b.setAttribute('aria-label',v.paused?'Play video':'Pause video')};
+  v.addEventListener('play',sync);v.addEventListener('pause',sync);sync();
+  b.addEventListener('click',e=>{e.stopPropagation();if(v.paused){v._held=false;v.play().catch(()=>{})}else{v._held=true;v.pause()}});
+  f.appendChild(b)});
+const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){v.preload='auto';if(!v._held)v.play().catch(()=>{})}else v.pause()}),{rootMargin:'300px 0px'});
 vs.forEach(v=>io.observe(v))})();
 </script>
 <script>/* Bottom blur fades out at the end of the page, so the footer links stay sharp */

@@ -1,0 +1,78 @@
+/* Option K · Combined
+   H's paper page and hero, J's luminous work colours and dark footer.
+   Page level only: colours, the shared column, and the dashed guides that
+   run the full height of the page. Sections live in blocks/. */
+
+:root {
+  /* Warm off-white, the same on the case study pages */
+  --bg: #fafaf7;
+  /* Geist, the font the case studies were written in, so the whole site
+     reads in one face. The logo keeps Bricolage Grotesque. */
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --surface: #ffffff;
+  --ink: #151514;
+  --accent: #4b5bff;
+
+  /* Warm ink ramp so greys sit on paper instead of on screen-white */
+  --ink-2: #3a3a37;
+  --ink-3: #6b6b66;
+  --ink-4: #8d8d87;
+  --line: rgba(42, 38, 26, 0.09);
+  --line-2: rgba(42, 38, 26, 0.15);
+  --wash: rgba(42, 38, 26, 0.045);
+
+  /* One column for every block, and the guides that sit just outside it */
+  --k-col: min(1200px, 100% - 144px);
+  --k-out: 40px;
+  --k-dash: rgba(42, 38, 26, 0.16);
+
+  /* Glass "Read case study" chip */
+  --cursor-bg: rgba(255, 255, 255, 0.55);
+  --cursor-ink: #151514;
+  --cursor-line: rgba(255, 255, 255, 0.85);
+}
+
+body {
+  position: relative;
+  background: var(--bg);
+}
+
+/* Dashed page guides: two vertical lines, 4px dash, 5px gap */
+body::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  z-index: 0;
+  width: calc(var(--k-col) + var(--k-out) * 2);
+  translate: -50% 0;
+  background: repeating-linear-gradient(to bottom, var(--k-dash) 0 4px, transparent 4px 9px) left top / 1px 100%
+      no-repeat,
+    repeating-linear-gradient(to bottom, var(--k-dash) 0 4px, transparent 4px 9px) right top / 1px 100% no-repeat;
+  pointer-events: none;
+}
+
+/* Tablet and phone: a wider column, with the guides closer to the edges */
+@media (max-width: 1024px) {
+  :root {
+    --k-col: calc(100% - 96px);
+    --k-out: 24px;
+  }
+}
+@media (max-width: 699px) {
+  :root {
+    --k-col: calc(100% - 40px);
+    --k-out: 10px;
+  }
+  /* The option switcher is for comparing prototypes only; on a phone it
+     would sit on top of the tab bar */
+  .option-switch {
+    display: none;
+  }
+}
+
+/* The kit's Inter letterform alternates don't exist in Geist */
+body {
+  font-feature-settings: normal;
+}

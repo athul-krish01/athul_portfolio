@@ -1,0 +1,472 @@
+/* Option K · case study pages
+   The three case studies, copied in unchanged, sitting inside the homepage's
+   frame: the same white page, the dashed guides down both sides, the homepage nav
+   and footer, and a previous / next pair before the footer. Only the frame
+   is styled here; the case study content keeps its own styles.
+   The case pages don't load kit.css (its reset would touch their content),
+   so the tokens the nav and footer use are repeated here. */
+
+:root {
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fs-12: 0.75rem;
+  --fs-13: 0.8125rem;
+  --fs-14: 0.875rem;
+  --fs-15: 0.9375rem;
+  --fs-16: 1rem;
+  --fs-18: 1.125rem;
+  --fs-20: 1.25rem;
+  --fs-24: 1.5rem;
+  --fs-32: 2rem;
+  --r-6: 6px;
+  --r-10: 10px;
+  --r-14: 14px;
+  --r-20: 20px;
+  --r-pill: 999px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --t-fast: 160ms;
+  --t-base: 240ms;
+  --shadow-2: 0 1px 2px rgba(17, 17, 19, 0.05), 0 6px 16px -6px rgba(17, 17, 19, 0.12),
+    0 0 0 1px rgba(17, 17, 19, 0.05);
+
+  /* Option K theme: the homepage's warm off-white */
+  --bg: #fafaf7;
+  --surface: #ffffff;
+  --ink: #151514;
+  --accent: #4b5bff;
+  --ink-2: #3a3a37;
+  --ink-3: #6b6b66;
+  --ink-4: #8d8d87;
+  --line: rgba(42, 38, 26, 0.09);
+  --line-2: rgba(42, 38, 26, 0.15);
+  --wash: rgba(42, 38, 26, 0.045);
+  --k-col: min(1200px, 100% - 144px);
+  --k-out: 40px;
+  --k-dash: rgba(42, 38, 26, 0.16);
+  --k-span: calc(var(--k-col) + var(--k-out) * 2);
+  --k-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9'%3E%3Cpath d='M4.5 0v9M0 4.5h9' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* White page, and the homepage's dashed guides the full height of it */
+body {
+  position: relative;
+  background: var(--bg) !important;
+}
+body::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  /* Above the colour band, so the guides run through it as on the homepage;
+     the nav and footer still sit on top */
+  z-index: 1;
+  width: var(--k-span);
+  translate: -50% 0;
+  background: repeating-linear-gradient(to bottom, var(--k-dash) 0 4px, transparent 4px 9px) left top / 1px 100%
+      no-repeat,
+    repeating-linear-gradient(to bottom, var(--k-dash) 0 4px, transparent 4px 9px) right top / 1px 100% no-repeat;
+  pointer-events: none;
+}
+
+/* Homepage pieces (nav, previous / next, footer) speak the homepage's type.
+   The case pages zero every margin and padding, so lists and links are
+   reset here only inside these pieces. */
+.k-nav,
+.k-more,
+.k-footer {
+  font-family: var(--font);
+  font-size: var(--fs-16);
+  line-height: 1.55;
+  letter-spacing: -0.011em;
+  font-feature-settings: normal;
+  color: var(--ink);
+}
+.k-nav a,
+.k-more a,
+.k-footer a {
+  color: inherit;
+  text-decoration: none;
+}
+.k-more ul,
+.k-more ol,
+.k-footer ul,
+.k-footer ol {
+  list-style: none;
+}
+.k-nav svg,
+.k-footer svg {
+  display: block;
+}
+.k-footer button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.k-nav :focus-visible,
+.k-more :focus-visible,
+.k-footer :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.k-nav .press,
+.k-more .press,
+.k-footer .press {
+  transition: transform var(--t-fast) var(--ease-out);
+}
+.k-nav .press:active,
+.k-more .press:active,
+.k-footer .press:active {
+  transform: scale(0.97);
+}
+
+/* The nav floats over the top of the colour band, as the case pages' own
+   top bar did; it turns to paper glass once the page scrolls */
+.k-nav {
+  margin-bottom: -80px;
+}
+
+/* The case content sits on its own white sheet: let the page colour show
+   through, so the whole page is one off-white from the band to the footer.
+   Screens, labels and pills inside keep their white, like real screens. */
+.board {
+  background: transparent !important;
+}
+/* The bottom blur fades to the page colour, not to white */
+.fade::after {
+  background: linear-gradient(var(--dir), rgba(250, 250, 247, 0.72), rgba(250, 250, 247, 0.28) 45%, rgba(250, 250, 247, 0)) !important;
+}
+
+/* The case pages' own top blur would sit under the nav's glass: drop it.
+   The bottom blur and the section dashes step aside once the footer comes up. */
+.fade.top {
+  display: none;
+}
+.fade.bot,
+#nav {
+  transition: opacity 200ms var(--ease-out);
+}
+html.k-at-foot .fade.bot,
+html.k-at-foot #nav {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Colour band: room for the nav, then the back link lined up with the left
+   edge of the hero screen below it. A dashed joint with a + at each guide
+   closes the band, like the joint above Selected work on the homepage. */
+.hero-band {
+  position: relative;
+  padding-top: 100px;
+}
+.k-cs-back-row {
+  display: flex;
+  /* The same width as the hero screen below it, which the case page narrows
+     with its own --g on smaller screens */
+  width: min(1000px, calc(100% - 2 * var(--g, 0px)));
+  margin-bottom: -32px;
+}
+
+/* Breadcrumb: a glass pill like the nav's. The raised white segment is the
+   way back, the rest says where you are. */
+.k-crumb {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.55);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75), 0 1px 2px rgba(42, 38, 26, 0.05);
+  font-family: var(--font);
+  font-size: var(--fs-14);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.011em;
+  font-feature-settings: normal;
+}
+.k-crumb__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px 0 5px;
+  border-radius: var(--r-pill);
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(42, 38, 26, 0.08), 0 2px 6px -2px rgba(42, 38, 26, 0.1), 0 0 0 1px rgba(42, 38, 26, 0.06);
+  transition: box-shadow var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out);
+}
+.k-crumb__back:active {
+  transform: scale(0.97);
+}
+.k-crumb__back:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.k-crumb__arrow {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: var(--ink-3);
+  background: color-mix(in srgb, var(--ink) 5%, var(--surface));
+  transition: transform var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+}
+.k-crumb__arrow svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.k-crumb__sep {
+  margin: 0 10px 0 12px;
+  color: color-mix(in srgb, var(--ink) 25%, transparent);
+}
+.k-crumb__here {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 14px;
+  color: var(--k-accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .k-crumb__back:hover {
+    box-shadow: 0 1px 2px rgba(42, 38, 26, 0.08), 0 6px 14px -6px rgba(42, 38, 26, 0.22), 0 0 0 1px rgba(42, 38, 26, 0.08);
+  }
+  .k-crumb__back:hover .k-crumb__arrow {
+    color: var(--ink);
+    transform: translateX(-2px);
+  }
+}
+
+.hero-band::before,
+.hero-band::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.hero-band::before {
+  width: var(--k-span);
+  height: 1px;
+  background: repeating-linear-gradient(to right, var(--k-dash) 0 4px, transparent 4px 9px);
+}
+.hero-band::after {
+  bottom: -4px;
+  width: calc(var(--k-span) + 8px);
+  height: 9px;
+  background: var(--ink-4);
+  -webkit-mask: var(--k-plus) left top / 9px 9px no-repeat, var(--k-plus) right top / 9px 9px no-repeat;
+  mask: var(--k-plus) left top / 9px 9px no-repeat, var(--k-plus) right top / 9px 9px no-repeat;
+}
+
+/* Previous and next ------------------------------------------------------- */
+.k-more {
+  position: relative;
+  z-index: 1;
+  margin-top: 160px;
+  padding-top: 72px;
+}
+.k-more::before,
+.k-more::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.k-more::before {
+  width: var(--k-span);
+  height: 1px;
+  background: repeating-linear-gradient(to right, var(--k-dash) 0 4px, transparent 4px 9px);
+}
+.k-more::after {
+  top: -4px;
+  width: calc(var(--k-span) + 8px);
+  height: 9px;
+  background: var(--ink-4);
+  -webkit-mask: var(--k-plus) left top / 9px 9px no-repeat, var(--k-plus) right top / 9px 9px no-repeat;
+  mask: var(--k-plus) left top / 9px 9px no-repeat, var(--k-plus) right top / 9px 9px no-repeat;
+}
+.k-more__inner {
+  width: var(--k-col);
+  margin-inline: auto;
+}
+.k-more__title {
+  margin-bottom: 32px;
+  font-size: var(--fs-32);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+.k-more__list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+/* A smaller homepage card: the story on one side, the project's luminous
+   gradient with its final screen on the other */
+.k-more__card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  height: 100%;
+  min-height: 248px;
+  padding: 8px;
+  border-radius: 26px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(42, 38, 26, 0.04), 0 24px 48px -36px rgba(42, 38, 26, 0.3);
+  transition: box-shadow 300ms var(--ease-out);
+}
+.k-more__text {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 20px 18px 18px;
+}
+.k-more__dir {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-13);
+  font-weight: 500;
+  color: var(--ink-4);
+}
+.k-more__arrow {
+  display: inline-block;
+  transition: transform var(--t-fast) var(--ease-out);
+}
+.k-more__name {
+  margin-top: 10px;
+  font-size: var(--fs-20);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.k-more .k-work__project {
+  font-size: var(--fs-14);
+}
+/* Inner radius is the card's 26px minus its 8px padding */
+.k-more .k-work__cover {
+  border-radius: 18px;
+}
+.k-more .k-work__screen {
+  left: 10%;
+  width: 150%;
+  border-radius: 6px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .k-more__card:hover {
+    box-shadow: 0 0 0 1px var(--line-2), 0 1px 2px rgba(42, 38, 26, 0.05), 0 36px 64px -40px rgba(42, 38, 26, 0.4);
+  }
+  .k-more__card:hover .k-work__screen {
+    transform: translateY(-4px);
+  }
+  .k-more__card--prev:hover .k-more__arrow {
+    transform: translateX(-3px);
+  }
+  .k-more__card--next:hover .k-more__arrow {
+    transform: translateX(3px);
+  }
+  .k-more__card:hover .k-work__mark--circle {
+    transform: rotate(180deg);
+  }
+  .k-more__card:hover .k-work__mark--square {
+    transform: rotate(45deg);
+  }
+  .k-more__card:hover .k-work__mark--triangle {
+    transform: rotate(90deg);
+  }
+}
+
+/* The footer follows straight on, as on the homepage */
+.k-more + .k-footer {
+  margin-top: 128px;
+}
+
+/* Tablet and phone ------------------------------------------------------------ */
+@media (max-width: 1024px) {
+  :root {
+    --k-col: calc(100% - 96px);
+    --k-out: 24px;
+  }
+}
+@media (max-width: 900px) {
+  .k-more {
+    margin-top: 112px;
+    padding-top: 56px;
+  }
+  .k-more__list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+@media (max-width: 699px) {
+  :root {
+    --k-col: calc(100% - 40px);
+    --k-out: 10px;
+  }
+  .k-nav {
+    margin-bottom: -64px;
+  }
+  .hero-band {
+    padding-top: 76px;
+  }
+  /* The case page closes its band's gap to 28px on a phone */
+  .k-cs-back-row {
+    margin-bottom: -12px;
+  }
+  .k-crumb {
+    max-width: 100%;
+  }
+  .k-crumb__here {
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .k-more__title {
+    margin-bottom: 20px;
+    font-size: var(--fs-24);
+  }
+  .k-more__card {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding: 6px;
+    border-radius: 24px;
+  }
+  .k-more .k-work__cover {
+    height: 190px;
+  }
+  .k-more__text {
+    padding: 16px 14px 18px;
+  }
+  .k-more + .k-footer {
+    margin-top: 96px;
+  }
+}

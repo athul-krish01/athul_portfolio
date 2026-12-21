@@ -1,0 +1,348 @@
+/* BLOCK: work · option K (J's colours, stacked)
+   One card per project, stacked. Each card is a single link: a white story
+   panel on the left and a luminous gradient in the project's own colour on
+   the right, holding the whole final screen, which runs off the right edge. The only call to
+   action is the glass "Read case study" chip that follows the cursor. */
+
+.k-work {
+  --k-work-col: var(--k-col, min(1200px, 100% - 144px));
+  --k-work-span: calc(var(--k-work-col) + var(--k-out, 40px) * 2);
+  --k-work-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --k-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9'%3E%3Cpath d='M4.5 0v9M0 4.5h9' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E");
+  position: relative;
+  padding: clamp(40px, 6vh, 80px) 0 128px;
+}
+
+/* Dashed joint where the section starts, with a + at each guide */
+.k-work::before,
+.k-work::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.k-work::before {
+  width: var(--k-work-span);
+  height: 1px;
+  background: repeating-linear-gradient(to right, var(--k-dash, var(--line-2)) 0 4px, transparent 4px 9px);
+}
+.k-work::after {
+  top: -4px;
+  width: calc(var(--k-work-span) + 8px);
+  height: 9px;
+  background: var(--ink-4);
+  -webkit-mask: var(--k-plus) left top / 9px 9px no-repeat, var(--k-plus) right top / 9px 9px no-repeat;
+  mask: var(--k-plus) left top / 9px 9px no-repeat, var(--k-plus) right top / 9px 9px no-repeat;
+}
+
+.k-work__inner {
+  position: relative;
+  width: var(--k-work-col);
+  margin-inline: auto;
+}
+
+.k-work__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 40px;
+}
+.k-work__title {
+  font-size: var(--fs-32);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+.k-work__lede {
+  font-size: var(--fs-15);
+  color: var(--ink-3);
+}
+
+.k-work__list {
+  display: grid;
+  gap: 32px;
+}
+
+/* Card ---------------------------------------------------------------------- */
+.k-work__card {
+  --k-tint: #f3ece4;
+  --k-dot: #ff7a35;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  min-height: 560px;
+  padding: 8px;
+  border-radius: 30px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(42, 38, 26, 0.04), 0 24px 48px -36px rgba(42, 38, 26, 0.3);
+  transition: box-shadow 300ms var(--ease-out), transform 300ms var(--ease-out);
+}
+.k-work__card--teal {
+  --k-tint: #e4f3ee;
+  --k-dot: #14a394;
+  --k-accent: #0e8a7d;
+}
+.k-work__card--orange {
+  --k-tint: #fbebdf;
+  --k-dot: #ff6a24;
+  --k-accent: #d9531a;
+}
+.k-work__card--blue {
+  --k-tint: #e5ecfb;
+  --k-dot: #2f63ff;
+  --k-accent: #2f5ee8;
+}
+
+/* Story panel: a small, faint wash of the project's colour in the top left
+   corner that drifts very slowly, like light moving across paper */
+.k-work__text {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 36px 40px 36px 36px;
+  border-radius: 22px;
+}
+.k-work__text::before,
+.k-work__text::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 50%;
+  will-change: transform;
+}
+.k-work__text::before {
+  top: -26%;
+  left: -20%;
+  width: 72%;
+  height: 52%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--k-tint) 65%, transparent), transparent);
+  animation: k-wash-a 16s ease-in-out infinite alternate;
+}
+.k-work__text::after {
+  top: -14%;
+  left: 2%;
+  width: 40%;
+  height: 28%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--k-dot) 5%, transparent), transparent);
+  animation: k-wash-b 22s ease-in-out infinite alternate;
+}
+@keyframes k-wash-a {
+  to { transform: translate(12%, 8%) scale(1.12) rotate(8deg); }
+}
+@keyframes k-wash-b {
+  0% { transform: translate(0, 0) scale(1); opacity: 0.6; }
+  50% { transform: translate(-22%, 14%) scale(1.2); opacity: 1; }
+  100% { transform: translate(-6%, 26%) scale(0.95); opacity: 0.7; }
+}
+
+/* Project name in its own colour, with its own small mark */
+.k-work__project {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-15);
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  color: var(--k-accent);
+}
+.k-work__mark {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  background: var(--k-dot);
+  transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* Circle, half filled so its turn can be seen */
+.k-work__mark--circle {
+  border-radius: 50%;
+  background: linear-gradient(90deg, var(--k-dot) 50%, color-mix(in srgb, var(--k-dot) 35%, var(--surface)) 50%);
+}
+/* Square that turns into a diamond */
+.k-work__mark--square {
+  width: 8px;
+  height: 8px;
+  border-radius: 1.5px;
+}
+/* Triangle that turns to point at the case study */
+.k-work__mark--triangle {
+  width: 10px;
+  height: 9px;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.k-work__name {
+  font-size: clamp(26px, 2.2vw, 31px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+}
+.k-work__line {
+  max-width: 30em;
+  margin-top: 16px;
+  font-size: var(--fs-15);
+  line-height: 1.6;
+  color: var(--ink-3);
+  text-wrap: pretty;
+}
+/* Chips sit on a hairline, tinted in the project's colour */
+.k-work__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.k-work__tag {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-13);
+  font-weight: 500;
+  color: var(--ink-2);
+  background: color-mix(in srgb, var(--k-accent) 8%, var(--surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k-accent) 14%, transparent);
+}
+
+/* Cover --------------------------------------------------------------------- */
+.k-work__cover {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 22px;
+}
+.k-work__cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image: var(--k-work-grain);
+  opacity: 0.22;
+  mix-blend-mode: soft-light;
+}
+
+/* Luminous gradients, each in its case study's own colour */
+.k-work__card--teal .k-work__cover {
+  background: radial-gradient(55% 45% at 14% 6%, rgba(240, 255, 250, 0.95), rgba(240, 255, 250, 0) 72%),
+    radial-gradient(70% 60% at 92% 98%, #08857c, rgba(8, 133, 124, 0) 72%),
+    radial-gradient(60% 50% at 100% 22%, #63d9c6, rgba(99, 217, 198, 0) 70%),
+    radial-gradient(55% 50% at 0% 90%, #9fe8d9, rgba(159, 232, 217, 0) 70%),
+    linear-gradient(165deg, #dcf6ef 0%, #7dd6c5 50%, #1ea596 100%);
+}
+.k-work__card--orange .k-work__cover {
+  background: radial-gradient(55% 45% at 14% 6%, rgba(255, 247, 238, 0.95), rgba(255, 247, 238, 0) 72%),
+    radial-gradient(70% 60% at 92% 98%, #ff4f14, rgba(255, 79, 20, 0) 72%),
+    radial-gradient(60% 50% at 100% 30%, #ffa25e, rgba(255, 162, 94, 0) 70%),
+    radial-gradient(55% 50% at 0% 85%, #ffb98c, rgba(255, 185, 140, 0) 70%),
+    linear-gradient(165deg, #ffd8b8 0%, #ff9f62 48%, #ff7a35 100%);
+}
+.k-work__card--blue .k-work__cover {
+  background: radial-gradient(55% 45% at 14% 6%, rgba(244, 247, 255, 0.95), rgba(244, 247, 255, 0) 72%),
+    radial-gradient(70% 60% at 92% 98%, #1b4fff, rgba(27, 79, 255, 0) 72%),
+    radial-gradient(60% 50% at 100% 24%, #7fa6ff, rgba(127, 166, 255, 0) 70%),
+    radial-gradient(55% 50% at 0% 88%, #a9c4ff, rgba(169, 196, 255, 0) 70%),
+    linear-gradient(165deg, #e2eaff 0%, #94b2ff 50%, #3d6dff 100%);
+}
+
+/* The whole final screen with no frame, only a hairline and a soft shadow.
+   Centred top to bottom and running off the right edge, so it reads large
+   while most of the screen stays in view. */
+.k-work__screen {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 9%;
+  width: 112%;
+  max-width: none;
+  height: auto;
+  translate: 0 -50%;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px rgba(17, 17, 19, 0.06), 0 2px 4px rgba(17, 17, 19, 0.05),
+    0 40px 70px -30px rgba(17, 17, 19, 0.42);
+  transition: transform 300ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .k-work__card:hover {
+    box-shadow: 0 0 0 1px var(--line-2), 0 1px 2px rgba(42, 38, 26, 0.05), 0 36px 64px -40px rgba(42, 38, 26, 0.4);
+  }
+  .k-work__card:hover .k-work__screen {
+    transform: translateY(-4px);
+  }
+  .k-work__card:hover .k-work__mark--circle {
+    transform: rotate(180deg);
+  }
+  .k-work__card:hover .k-work__mark--square {
+    transform: rotate(45deg);
+  }
+  .k-work__card:hover .k-work__mark--triangle {
+    transform: rotate(90deg);
+  }
+}
+
+/* Tablet and phone: the story on top, the project's screen below it --------- */
+@media (max-width: 900px) {
+  .k-work {
+    padding-bottom: 96px;
+  }
+  .k-work__list {
+    gap: 24px;
+  }
+  .k-work__card {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .k-work__text {
+    gap: 28px;
+    padding: 28px 28px 24px;
+  }
+  .k-work__cover {
+    height: clamp(240px, 52vw, 420px);
+  }
+  .k-work__screen {
+    left: 7%;
+    width: 118%;
+  }
+}
+@media (max-width: 699px) {
+  .k-work__title {
+    font-size: var(--fs-24);
+  }
+  .k-work__head {
+    margin-bottom: 24px;
+  }
+  .k-work__card {
+    padding: 6px;
+    border-radius: 24px;
+  }
+  /* Inner radius is the card's 24px minus its 6px padding */
+  .k-work__text,
+  .k-work__cover {
+    border-radius: 18px;
+  }
+  .k-work__text {
+    gap: 24px;
+    padding: 22px 18px 18px;
+  }
+  .k-work__name {
+    font-size: 23px;
+  }
+  .k-work__cover {
+    height: 230px;
+  }
+  .k-work__screen {
+    left: 8%;
+    width: 150%;
+  }
+}

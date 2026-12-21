@@ -1,0 +1,449 @@
+/* BLOCK: footer · option K
+   A dark plate screwed to the page, set in from the edges. The ask and email
+   on the left, link buttons on the right, the full name as a quiet wordmark,
+   and the copyright row along the bottom. Faint dots warm up blue around
+   the cursor. The accent is #3E5DF2. */
+
+.k-footer {
+  --k-f-fg: var(--bg);
+  --k-f-soft: color-mix(in srgb, var(--bg) 52%, var(--ink));
+  --k-f-faint: color-mix(in srgb, var(--bg) 36%, var(--ink));
+  --k-f-line: rgba(255, 255, 255, 0.09);
+  --k-f-accent: #3e5df2;
+  --k-f-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative;
+  z-index: 1;
+  margin-top: 160px;
+  padding: 0 16px 16px;
+}
+.k-footer__line {
+  display: block;
+}
+
+.k-fplate {
+  --mx: -999px;
+  --my: -999px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: inline-size;
+  padding: 104px 96px 0;
+  border-radius: 36px;
+  background: #1c1e1f;
+  color: var(--k-f-fg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Dots: barely there, warming up softly around the cursor */
+.k-fplate__dots,
+.k-fplate__dots::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(circle, currentColor 1.1px, transparent 1.3px);
+  background-size: 28px 28px;
+  background-position: 14px 14px;
+}
+.k-fplate__dots {
+  color: rgba(255, 255, 255, 0.035);
+}
+.k-fplate__dots::after {
+  content: "";
+  color: var(--k-f-accent);
+  opacity: 0.45;
+  -webkit-mask-image: radial-gradient(circle 130px at var(--mx) var(--my), #000, transparent);
+  mask-image: radial-gradient(circle 130px at var(--mx) var(--my), #000, transparent);
+}
+
+/* Screws holding it to the page; they straighten while you're on the plate */
+.k-screw {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f4f4f2, #a9a9ad 60%, #707075);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6), inset 0 0 0 0.5px rgba(0, 0, 0, 0.3);
+  transition: rotate 400ms var(--k-f-spring);
+}
+.k-screw::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 6.25px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: rgba(40, 40, 44, 0.65);
+}
+.k-screw--tl { top: 24px; left: 24px; rotate: 20deg; }
+.k-screw--tr { top: 24px; right: 24px; rotate: -35deg; }
+.k-screw--bl { bottom: 24px; left: 24px; rotate: 70deg; }
+.k-screw--br { bottom: 24px; right: 24px; rotate: -10deg; }
+
+/* Top: the ask, and the links */
+.k-fplate__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 48px;
+}
+.k-fplate__title {
+  font-size: clamp(48px, 4.6vw, 68px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.k-fplate__sub {
+  max-width: 28em;
+  margin-top: 20px;
+  font-size: var(--fs-16);
+  line-height: 1.6;
+  color: var(--k-f-soft);
+}
+/* Email as a pill: icon, address, and an arrow that slides out into a blue circle */
+.k-fmail {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  margin-top: 28px;
+  padding: 0 8px 0 8px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-18);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--k-f-fg);
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px var(--k-f-line), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: background-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out), transform var(--t-fast) var(--ease-out);
+}
+.k-fmail__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--k-f-soft);
+  background: rgba(255, 255, 255, 0.07);
+}
+.k-fmail__icon svg {
+  width: 18px;
+  height: 18px;
+}
+.k-fmail__text {
+  padding-right: 4px;
+}
+.k-fmail__go {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: var(--fs-16);
+  color: var(--k-f-fg);
+  background: rgba(255, 255, 255, 0.09);
+  transition: background-color 200ms var(--ease-out);
+}
+.k-fmail__arrow {
+  grid-area: 1 / 1;
+  transition: transform 240ms var(--ease-out);
+}
+.k-fmail__arrow--next {
+  transform: translate(-130%, 130%);
+}
+
+.k-fplate__links {
+  display: grid;
+  grid-template-columns: repeat(2, 196px);
+  gap: 10px;
+  padding-top: 8px;
+}
+.k-flink {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 10px 0 12px;
+  border-radius: 16px;
+  font-size: var(--fs-15);
+  font-weight: 500;
+  color: var(--k-f-fg);
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 0 0 1px var(--k-f-line);
+  transition: background-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out), transform var(--t-fast) var(--ease-out);
+}
+.k-flink__icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  color: var(--k-f-soft);
+  background: rgba(255, 255, 255, 0.06);
+  transition: color 200ms var(--ease-out);
+}
+.k-flink__icon svg {
+  width: 18px;
+  height: 18px;
+}
+.k-flink__label {
+  flex: 1;
+}
+/* The arrow leaves to the top right and a new one comes in from the bottom left */
+.k-flink__go {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: var(--fs-14);
+  color: var(--k-f-soft);
+  transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out);
+}
+.k-flink__arrow {
+  grid-area: 1 / 1;
+  transition: transform 240ms var(--ease-out);
+}
+.k-flink__arrow--next {
+  transform: translate(-130%, 130%);
+}
+
+/* The full name as an outline. A faint stroke at rest; on hover a soft
+   gradient (a light blue core, #3E5DF2, then soft lilac) follows the cursor, eased so
+   it glides rather than snaps. Sized to the plate so it always reads whole. */
+.k-fword {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 72px;
+  overflow: visible;
+  pointer-events: none;
+  user-select: none;
+}
+.k-fword text {
+  font-size: 200px;
+  font-weight: 600;
+  /* Just open enough that no two letters touch, so the name looks the same
+     while it writes in letter by letter and once it is whole */
+  letter-spacing: -0.01em;
+  /* The fill is painted over the stroke, so only the outer half of the line
+     shows and the font's inner overlaps stay hidden. */
+  paint-order: stroke fill;
+  fill: #202223;
+  stroke-width: 2.5px;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+.k-fword__base {
+  stroke: url(#k-fword-base);
+}
+.k-fword__glow {
+  stroke: url(#k-fword-glow);
+  stroke-width: 3.5px;
+  opacity: 0;
+  transition: opacity 400ms var(--ease-out);
+}
+.k-fword__stop-a { stop-color: #b4c0ff; stop-opacity: 1; }
+.k-fword__stop-b { stop-color: var(--k-f-accent); stop-opacity: 1; }
+.k-fword__stop-c { stop-color: #b9a8ff; stop-opacity: 0.45; }
+.k-fword__stop-d { stop-color: #c8b8ff; stop-opacity: 0; }
+
+/* Writing in: when the footer comes into view each letter is traced in
+   order, A then t then h. A blue pen line draws the outline and fades as
+   the faint resting outline is drawn under it. Runs once per visit. */
+.k-fword__pen {
+  stroke: #8fa0ff;
+  stroke-width: 2.5px;
+  stroke-opacity: 0;
+}
+.k-fword.is-pending tspan,
+.k-fword.is-writing tspan {
+  stroke-dasharray: var(--k-len) var(--k-len);
+}
+.k-fword.is-pending tspan {
+  stroke-dashoffset: var(--k-len);
+  fill-opacity: 0;
+}
+.k-fword.is-pending .k-fword__glow,
+.k-fword.is-writing .k-fword__glow {
+  visibility: hidden;
+}
+.k-fword.is-writing .k-fword__base tspan {
+  animation: k-write 1200ms cubic-bezier(0.65, 0, 0.35, 1) calc(var(--i) * 85ms + 120ms) backwards;
+}
+.k-fword.is-writing .k-fword__pen tspan {
+  animation: k-pen 1700ms cubic-bezier(0.65, 0, 0.35, 1) calc(var(--i) * 85ms) backwards;
+}
+@keyframes k-write {
+  0% { stroke-dashoffset: var(--k-len); fill-opacity: 0; }
+  70% { fill-opacity: 0; }
+  100% { stroke-dashoffset: 0; fill-opacity: 1; }
+}
+@keyframes k-pen {
+  0% { stroke-dashoffset: var(--k-len); stroke-opacity: 1; fill-opacity: 0; }
+  18% { fill-opacity: 1; }
+  62% { stroke-dashoffset: 0; stroke-opacity: 1; }
+  100% { stroke-dashoffset: 0; stroke-opacity: 0; }
+}
+
+/* Touch screens have no cursor: the gradient rests on the name instead */
+@media (hover: none) {
+  .k-fword__glow { opacity: 0.7; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .k-fplate:hover .k-fword__glow { opacity: 1; }
+}
+
+/* Bottom: copyright and availability */
+.k-fplate__bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 28px;
+  padding: 22px 0 32px;
+  border-top: 1px solid var(--k-f-line);
+  font-size: var(--fs-14);
+  color: var(--k-f-faint);
+}
+.k-fplate__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.k-fplate__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--available);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .k-fmail:hover {
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  .k-fmail:hover .k-fmail__go {
+    background: var(--k-f-accent);
+  }
+  .k-fmail:hover .k-fmail__arrow {
+    transform: translate(130%, -130%);
+  }
+  .k-fmail:hover .k-fmail__arrow--next {
+    transform: translate(0, 0);
+  }
+  .k-fplate:hover .k-screw {
+    rotate: 0deg;
+  }
+  .k-flink:hover {
+    background: rgba(255, 255, 255, 0.07);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  }
+  .k-flink:hover .k-flink__icon {
+    color: var(--k-f-fg);
+  }
+  .k-flink:hover .k-flink__go {
+    background: var(--k-f-accent);
+    color: #fff;
+  }
+  .k-flink:hover .k-flink__arrow {
+    transform: translate(130%, -130%);
+  }
+  .k-flink:hover .k-flink__arrow--next {
+    transform: translate(0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k-fmail__arrow,
+  .k-flink__arrow {
+    transition: none;
+  }
+}
+
+/* Tablet and phone ------------------------------------------------------------ */
+@media (max-width: 1024px) {
+  .k-fplate {
+    padding: 88px 56px 0;
+  }
+}
+@media (max-width: 900px) {
+  .k-fplate__top {
+    flex-direction: column;
+    gap: 40px;
+  }
+  .k-fplate__links {
+    width: 100%;
+    max-width: 480px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .k-fword {
+    margin-top: 56px;
+  }
+}
+@media (max-width: 699px) {
+  .k-footer {
+    margin-top: 96px;
+    padding: 0 8px 8px;
+  }
+  /* Room under the plate for the floating tab bar */
+  .k-footer {
+    padding-bottom: 92px;
+  }
+  .k-fplate {
+    padding: 64px 22px 0;
+    border-radius: 28px;
+  }
+  .k-screw--tl { top: 16px; left: 16px; }
+  .k-screw--tr { top: 16px; right: 16px; }
+  .k-screw--bl { bottom: 16px; left: 16px; }
+  .k-screw--br { bottom: 16px; right: 16px; }
+  .k-fplate__title {
+    font-size: 40px;
+  }
+  .k-fplate__sub {
+    font-size: var(--fs-15);
+  }
+  .k-fmail {
+    max-width: 100%;
+    height: 52px;
+    gap: 10px;
+    padding: 0 6px;
+    font-size: var(--fs-15);
+  }
+  .k-fmail__icon,
+  .k-fmail__go {
+    flex: none;
+    width: 38px;
+    height: 38px;
+  }
+  .k-fmail__text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .k-flink {
+    height: 52px;
+    gap: 10px;
+    padding: 0 8px 0 10px;
+  }
+  .k-flink__icon {
+    width: 30px;
+    height: 30px;
+  }
+  .k-fword {
+    margin-top: 44px;
+  }
+  .k-fplate__bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 20px;
+    padding: 18px 0 44px;
+  }
+}

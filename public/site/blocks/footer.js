@@ -1,0 +1,110 @@
+// BLOCK footer · option K
+// [data-word]: fits the outline name to its text once the font has loaded,
+//   writes it in letter by letter the first time it scrolls into view, and
+//   eases its gradient toward the cursor so it glides instead of snapping.
+// [data-dots]: the faint dots on the plate warm up around the cursor.
+// Cursor effects need a fine pointer; under reduced motion the gradient jumps
+// to the cursor with no easing.
+(function () {
+  const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Outline name ---------------------------------------------------------------
+  document.querySelectorAll("[data-word]").forEach((svg) => {
+    const text = svg.querySelector("text");
+    const glow = svg.querySelector("radialGradient");
+    const plate = svg.closest("[data-dots]") || svg.parentElement;
+
+    const fit = () => {
+      const b = text.getBBox();
+      if (!b.width) return;
+      svg.setAttribute("viewBox", `${(b.x - 2).toFixed(1)} 6 ${(b.width + 4).toFixed(1)} 156`);
+    };
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(fit);
+    window.addEventListener("resize", fit);
+
+    // Writing in: split the resting outline and the pen into one span per
+    // letter, then trace them in order the first time the name is in view.
+    if (!reduce && "IntersectionObserver" in window) {
+      const layers = svg.querySelectorAll(".k-fword__base, .k-fword__pen");
+      let last = null;
+      layers.forEach((t) => {
+        const chars = [...t.textContent];
+        t.textContent = "";
+        let i = 0;
+        chars.forEach((c) => {
+          const s = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
+          s.textContent = c;
+          if (c.trim()) s.style.setProperty("--i", i++);
+          t.appendChild(s);
+          if (c.trim() && t.classList.contains("k-fword__pen")) last = s;
+        });
+      });
+      svg.style.setProperty("--k-len", "1600px");
+      svg.classList.add("is-pending");
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (!entries[0].isIntersecting) return;
+          io.disconnect();
+          svg.classList.replace("is-pending", "is-writing");
+          last.addEventListener(
+            "animationend",
+            () => {
+              svg.classList.remove("is-writing");
+              layers.forEach((t) => (t.textContent = "Athul Krishna"));
+            },
+            { once: true }
+          );
+        },
+        { threshold: 0.6 }
+      );
+      io.observe(svg);
+    }
+
+    if (!fine) return;
+    let cur = null;
+    let target = null;
+    let raf = 0;
+
+    const set = (p) => {
+      glow.setAttribute("cx", p.x.toFixed(1));
+      glow.setAttribute("cy", p.y.toFixed(1));
+    };
+    const tick = () => {
+      cur.x += (target.x - cur.x) * 0.12;
+      cur.y += (target.y - cur.y) * 0.12;
+      set(cur);
+      raf = Math.hypot(target.x - cur.x, target.y - cur.y) > 0.5 ? requestAnimationFrame(tick) : 0;
+    };
+
+    plate.addEventListener("pointermove", (e) => {
+      const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+      target = { x: pt.x, y: pt.y };
+      if (reduce || !cur) {
+        cur = { ...target };
+        set(cur);
+        return;
+      }
+      if (!raf) raf = requestAnimationFrame(tick);
+    });
+    plate.addEventListener("pointerleave", () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      cur = null;
+    });
+  });
+
+  // Dots ---------------------------------------------------------------------------
+  if (!fine || reduce) return;
+  document.querySelectorAll("[data-dots]").forEach((plate) => {
+    plate.addEventListener("pointermove", (e) => {
+      const r = plate.getBoundingClientRect();
+      plate.style.setProperty("--mx", e.clientX - r.left + "px");
+      plate.style.setProperty("--my", e.clientY - r.top + "px");
+    });
+    plate.addEventListener("pointerleave", () => {
+      plate.style.setProperty("--mx", "-999px");
+      plate.style.setProperty("--my", "-999px");
+    });
+  });
+})();

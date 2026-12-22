@@ -23,6 +23,30 @@
     if (document.fonts) document.fonts.ready.then(place);
   }
 
+  // Sections rise in once as they scroll into view: the board's top-level
+  // blocks, each on its own. Hidden only once this script runs, so the page
+  // reads fine without it.
+  const blocks = [...document.querySelectorAll(".board > *:not(.hero-band)")];
+  if ("IntersectionObserver" in window && blocks.length) {
+    root.classList.add("k-reveal");
+    let wave = 0;
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries
+          .filter((x) => x.isIntersecting)
+          .forEach((x) => {
+            // Blocks that come in together step in 70ms apart
+            x.target.style.transitionDelay = wave++ * 70 + "ms";
+            x.target.classList.add("is-in");
+            io.unobserve(x.target);
+          });
+        requestAnimationFrame(() => (wave = 0));
+      },
+      { rootMargin: "0px 0px -10% 0px" }
+    );
+    blocks.forEach((b) => io.observe(b));
+  }
+
   const foot = document.getElementById("contact");
   if (foot) {
     const atFoot = () => root.classList.toggle("k-at-foot", foot.getBoundingClientRect().top < window.innerHeight - 40);

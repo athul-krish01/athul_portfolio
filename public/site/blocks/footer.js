@@ -30,6 +30,8 @@
     const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
     if (!reduce && "IntersectionObserver" in window) fonts.then(() => {
       const layers = svg.querySelectorAll(".k-fword__base, .k-fword__pen");
+      // Not drawn (a hidden footer): nothing to write in
+      if (!layers[0].getNumberOfChars() || !svg.getBoundingClientRect().width) return;
       const word = layers[0].textContent;
       const xs = [...word].map((_, i) => layers[0].getStartPositionOfChar(i).x);
       let last = null;
@@ -96,6 +98,47 @@
       cancelAnimationFrame(raf);
       raf = 0;
       cur = null;
+    });
+  });
+
+  // Copy the email ------------------------------------------------------------------
+  // The footer's address is a button: a click copies it and says so for a
+  // moment. If the clipboard is refused, it opens the mail app instead.
+  document.querySelectorAll("[data-copy]").forEach((btn) => {
+    const status = btn.querySelector("[data-copy-status]");
+    let timer = 0;
+    const copy = async (text) => {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;opacity:0";
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand("copy");
+        } catch (err) {}
+        ta.remove();
+        return ok;
+      }
+    };
+    btn.addEventListener("click", async () => {
+      const text = btn.dataset.copy;
+      if (!(await copy(text))) {
+        location.href = "mailto:" + text;
+        return;
+      }
+      btn.classList.add("is-copied");
+      if (status) status.textContent = "Email address copied";
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        btn.classList.remove("is-copied");
+        if (status) status.textContent = "";
+      }, 2000);
     });
   });
 

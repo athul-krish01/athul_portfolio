@@ -286,7 +286,8 @@
   text-wrap: balance;
 }
 .k-hero__sub {
-  max-width: 640px;
+  /* About 70 characters a line at 20px */
+  max-width: 680px;
   margin-top: 24px;
   font-size: var(--t-lead);
   line-height: var(--lh-lead);
@@ -318,5 +319,21 @@
   }
   .k-hero__btn {
     height: 48px;
+  }
+}
+
+/* Short laptop and landscape tablet screens (1280 x 800, 1024 x 768): a little less air around
+   the greeting, so the Selected work title still shows before the first
+   scroll. The type sizes don't change. */
+@media (min-width: 700px) and (max-height: 860px) {
+  .k-hero {
+    padding-top: 20px;
+    padding-bottom: 24px;
+  }
+  .k-hero--greeting .k-hero__me {
+    margin-bottom: 20px;
+  }
+  .k-hero__actions {
+    margin-top: 24px;
   }
 }

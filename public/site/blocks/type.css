@@ -1,0 +1,51 @@
+/* Type scale ----------------------------------------------------------------
+   One scale for every page, homepage and case studies, after Lovable's:
+   every size is an even number, every line height sits on the 4px grid, and
+   reading text never drops below 16px. Headings step down on tablet and
+   phone; body sizes stay put. Loaded by the homepage and the case pages.
+
+   role     size/line  used for                              tablet  phone
+   display  56/60      hero greeting, footer title, big stats  48/52   36/40
+   h2       36/44      section and page titles                         28/36
+   h3       28/36      card titles, about lead, case h2                24/32
+   h4       24/32      case h3, glance headings                        20/28
+   h5       20/28      small card titles, More work names              18/28
+   lead     20/32      the hero's paragraph, case intro                18/28
+   body-lg  18/28      reading paragraphs
+   body     16/24      card text, links, buttons
+   small    14/20      labels, tags, nav, captions
+   micro    12/16      tooltips, chips, phone tab labels
+
+   The tiny type inside drawn product mockups (10 to 11.5px) stays as it is:
+   it is part of the picture, as in Lovable's product shots. */
+:root {
+  --t-display: 56px;  --lh-display: 60px;
+  --t-h2: 36px;       --lh-h2: 44px;
+  --t-h3: 28px;       --lh-h3: 36px;
+  --t-h4: 24px;       --lh-h4: 32px;
+  --t-h5: 20px;       --lh-h5: 28px;
+  --t-lead: 20px;     --lh-lead: 32px;
+  --t-body-lg: 18px;  --lh-body-lg: 28px;
+  --t-body: 16px;     --lh-body: 24px;
+  --t-small: 14px;    --lh-small: 20px;
+  --t-micro: 12px;    --lh-micro: 16px;
+  /* Bigger type sits tighter */
+  --tr-display: -0.04em;
+  --tr-h2: -0.03em;
+  --tr-h3: -0.025em;
+  --tr-h4: -0.02em;
+  --tr-lead: -0.012em;
+}
+@media (max-width: 1024px) {
+  :root { --t-display: 48px; --lh-display: 52px; }
+}
+@media (max-width: 699px) {
+  :root {
+    --t-display: 36px; --lh-display: 40px;
+    --t-h2: 28px;      --lh-h2: 36px;
+    --t-h3: 24px;      --lh-h3: 32px;
+    --t-h4: 20px;      --lh-h4: 28px;
+    --t-h5: 18px;      --lh-h5: 28px;
+    --t-lead: 18px;    --lh-lead: 28px;
+  }
+}

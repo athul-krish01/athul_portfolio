@@ -53,24 +53,25 @@
 /* Shared story ----------------------------------------------------------------- */
 .k-about__label {
   margin-bottom: 20px;
-  font-size: var(--fs-14);
+  font-size: var(--t-small);
+  line-height: var(--lh-small);
   font-weight: 500;
   color: var(--ink-3);
 }
 .k-about__lead {
   max-width: 19em;
-  font-size: clamp(24px, 2.2vw, 31px);
+  font-size: var(--t-h3);
   font-weight: 500;
-  line-height: 1.25;
-  letter-spacing: -0.03em;
+  line-height: var(--lh-h3);
+  letter-spacing: var(--tr-h3);
   color: var(--ink);
   text-wrap: balance;
 }
 .k-about__para {
   max-width: 34em;
   margin-top: 20px;
-  font-size: var(--fs-16);
-  line-height: 1.7;
+  font-size: var(--t-body-lg);
+  line-height: var(--lh-body-lg);
   color: var(--ink-3);
   text-wrap: pretty;
 }
@@ -87,7 +88,8 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: var(--fs-14);
+  font-size: var(--t-small);
+  line-height: var(--lh-small);
   color: var(--ink-3);
 }
 .k-about__dot {
@@ -105,7 +107,8 @@
   height: 36px;
   padding: 0 12px 0 14px;
   border-radius: var(--r-pill);
-  font-size: var(--fs-14);
+  font-size: var(--t-small);
+  line-height: var(--lh-small);
   font-weight: 500;
   color: var(--ink);
   background: var(--surface);
@@ -188,8 +191,8 @@
 }
 .k-ab-polaroid__caption {
   padding: 18px 12px 22px;
-  font-size: var(--fs-18);
-  line-height: 1.35;
+  font-size: var(--t-body-lg);
+  line-height: var(--lh-body-lg);
   letter-spacing: -0.01em;
   color: #8b8a84;
   text-align: center;
@@ -208,7 +211,8 @@
 }
 .k-about__how-title {
   margin-bottom: 16px;
-  font-size: var(--fs-14);
+  font-size: var(--t-small);
+  line-height: var(--lh-small);
   font-weight: 500;
   color: var(--ink-3);
 }
@@ -218,16 +222,16 @@
   gap: 20px 32px;
 }
 .k-about__way {
-  font-size: var(--fs-15);
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
   font-weight: 500;
-  line-height: 1.45;
   letter-spacing: -0.012em;
   color: var(--ink);
 }
 .k-about__way-text {
   margin-top: 4px;
-  font-size: var(--fs-14);
-  line-height: 1.6;
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
   color: var(--ink-3);
   text-wrap: pretty;
 }
@@ -251,7 +255,6 @@
     height: 440px;
   }
   .k-about__lead {
-    font-size: clamp(24px, 4vw, 30px);
   }
 }
 @media (max-width: 699px) {
@@ -265,7 +268,6 @@
     width: 250px;
   }
   .k-about__lead {
-    font-size: 23px;
   }
   .k-about__ways {
     grid-template-columns: minmax(0, 1fr);

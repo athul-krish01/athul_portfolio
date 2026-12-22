@@ -76,3 +76,9 @@ body::before {
 body {
   font-feature-settings: normal;
 }
+
+/* Body text on the type scale (blocks/type.css) */
+body {
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
+}

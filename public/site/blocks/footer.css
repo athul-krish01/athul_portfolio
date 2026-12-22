@@ -89,16 +89,16 @@
   gap: 48px;
 }
 .k-fplate__title {
-  font-size: clamp(48px, 4.6vw, 68px);
+  font-size: var(--t-display);
   font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.04em;
+  line-height: var(--lh-display);
+  letter-spacing: var(--tr-display);
 }
 .k-fplate__sub {
   max-width: 28em;
   margin-top: 20px;
-  font-size: var(--fs-16);
-  line-height: 1.6;
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
   color: var(--k-f-soft);
 }
 /* Email as a pill: icon, address, and an arrow that slides out into a blue circle */
@@ -110,7 +110,8 @@
   margin-top: 28px;
   padding: 0 8px 0 8px;
   border-radius: var(--r-pill);
-  font-size: var(--fs-18);
+  font-size: var(--t-body-lg);
+  line-height: var(--lh-body-lg);
   font-weight: 500;
   letter-spacing: -0.015em;
   color: var(--k-f-fg);
@@ -142,7 +143,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  font-size: var(--fs-16);
+  font-size: var(--t-body);
   color: var(--k-f-fg);
   background: rgba(255, 255, 255, 0.09);
   transition: background-color 200ms var(--ease-out);
@@ -168,7 +169,8 @@
   height: 56px;
   padding: 0 10px 0 12px;
   border-radius: 16px;
-  font-size: var(--fs-15);
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
   font-weight: 500;
   color: var(--k-f-fg);
   background: rgba(255, 255, 255, 0.04);
@@ -201,7 +203,8 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  font-size: var(--fs-14);
+  font-size: var(--t-small);
+  line-height: var(--lh-small);
   color: var(--k-f-soft);
   transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out);
 }
@@ -307,7 +310,8 @@
   margin-top: 28px;
   padding: 22px 0 32px;
   border-top: 1px solid var(--k-f-line);
-  font-size: var(--fs-14);
+  font-size: var(--t-small);
+  line-height: var(--lh-small);
   color: var(--k-f-faint);
 }
 .k-fplate__status {
@@ -403,17 +407,14 @@
   .k-screw--bl { bottom: 16px; left: 16px; }
   .k-screw--br { bottom: 16px; right: 16px; }
   .k-fplate__title {
-    font-size: 40px;
   }
   .k-fplate__sub {
-    font-size: var(--fs-15);
   }
   .k-fmail {
     max-width: 100%;
     height: 52px;
     gap: 10px;
     padding: 0 6px;
-    font-size: var(--fs-15);
   }
   .k-fmail__icon,
   .k-fmail__go {

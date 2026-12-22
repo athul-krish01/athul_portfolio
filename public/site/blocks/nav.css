@@ -153,7 +153,8 @@ html.is-scrolled .k-nav::before {
   height: var(--k-cell-h);
   padding: 0 15px 0 13px;
   border-radius: var(--r-pill);
-  font-size: var(--fs-14);
+  font-size: var(--t-small);
+  line-height: var(--lh-small);
   font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--ink-4);
@@ -187,7 +188,8 @@ html.is-scrolled .k-nav::before {
   height: 38px;
   padding: 0 13px 0 16px;
   border-radius: var(--r-pill);
-  font-size: var(--fs-14);
+  font-size: var(--t-small);
+  line-height: var(--lh-small);
   font-weight: 500;
   color: var(--ink);
   background: var(--surface);
@@ -205,9 +207,9 @@ html.is-scrolled .k-nav::before {
   left: 50%;
   padding: 4px 8px;
   border-radius: var(--r-6);
-  font-size: var(--fs-12);
+  font-size: var(--t-micro);
   font-weight: 500;
-  line-height: 1.3;
+  line-height: var(--lh-micro);
   letter-spacing: 0;
   white-space: nowrap;
   color: var(--surface);
@@ -260,7 +262,8 @@ html.is-scrolled .k-nav::before {
   height: var(--k-cell-h);
   padding: 0 15px 0 13px;
   border-radius: var(--r-pill);
-  font-size: var(--fs-14);
+  font-size: var(--t-small);
+  line-height: var(--lh-small);
   font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--ink-4);
@@ -294,7 +297,8 @@ html.is-scrolled .k-nav::before {
   height: 38px;
   padding: 0 13px 0 16px;
   border-radius: var(--r-pill);
-  font-size: var(--fs-14);
+  font-size: var(--t-small);
+  line-height: var(--lh-small);
   font-weight: 500;
   color: var(--ink);
   background: var(--surface);
@@ -369,7 +373,7 @@ html.is-scrolled .k-nav::before {
     gap: 3px;
     width: 72px;
     padding: 0;
-    font-size: 11px;
+    font-size: var(--t-micro);
     letter-spacing: 0;
   }
   .k-nav__tab svg {

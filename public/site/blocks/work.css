@@ -214,30 +214,41 @@
   row-gap: 2px;
 }
 
-/* Details: role, kind of project and year, like the case study's own header.
-   Small labels above plain values on a hairline, no chips, so the card stays calm */
+/* Details: role, kind of project and year. Each value has a tiny icon tile,
+   the same family as the About icons, and the row sits on a hairline */
 .k-work__meta {
-  display: grid;
-  grid-template-columns: auto auto auto;
-  justify-content: start;
-  gap: 8px 40px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
   padding-top: 20px;
   border-top: 1px solid var(--line);
 }
-.k-work__meta dt {
-  font-size: var(--t-micro);
-  line-height: var(--lh-micro);
-  color: var(--ink-4);
-}
-.k-work__meta dd {
-  margin: 4px 0 0;
+.k-work__meta li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: var(--t-small);
   line-height: var(--lh-small);
   font-weight: 500;
   color: var(--ink-2);
+  white-space: nowrap;
 }
-.k-work__meta dd:last-child {
+.k-work__meta li:last-child {
   font-variant-numeric: tabular-nums;
+}
+.k-work__meta-icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  color: var(--ink-3);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line-2);
+}
+.k-work__meta-icon svg {
+  width: 14px;
+  height: 14px;
 }
 
 /* Chips sit on a hairline, tinted in the project's colour */
@@ -390,10 +401,15 @@
     height: 230px;
   }
   .k-work__meta {
-    gap: 8px 24px;
+    gap: 10px 20px;
   }
-  .k-work__meta dd {
-    white-space: nowrap;
+  /* The domain gets its own line under the name, without the dot */
+  .k-work__domain {
+    flex-basis: 100%;
+    padding-left: 19px;
+  }
+  .k-work__domain::before {
+    display: none;
   }
   .k-work__screen {
     left: 8%;

@@ -51,18 +51,12 @@
 }
 
 /* Shared story ----------------------------------------------------------------- */
-/* The heading "About" is for screen readers and the outline; on screen the
-   availability badge sits where the label was, above the lead */
 .k-about__label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.k-about__avail {
   margin-bottom: 20px;
+  font-size: var(--t-small);
+  line-height: var(--lh-small);
+  font-weight: 500;
+  color: var(--ink-3);
 }
 .k-about__lead {
   max-width: 19em;

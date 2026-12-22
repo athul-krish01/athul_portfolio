@@ -134,7 +134,7 @@ html.is-scrolled .k-nav::before {
   height: 19px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.5;
+  stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -395,4 +395,22 @@ html.is-scrolled .k-nav::before {
   .k-nav--dark .k-nav__tab[aria-current="true"] {
     color: var(--ink);
   }
+}
+
+/* Icons across the site: Tabler outline icons (tabler.io, MIT), drawn on a
+   24px grid with a slightly lighter line than Tabler's 2px default */
+.ti {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* The ↗ beside outbound links, sized to the text around it */
+.k-arrow {
+  width: 0.95em;
+  height: 0.95em;
+  stroke-width: 2;
+  vertical-align: -0.1em;
 }

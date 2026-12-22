@@ -25,16 +25,21 @@
 
     // Writing in: split the resting outline and the pen into one span per
     // letter, then trace them in order the first time the name is in view.
-    if (!reduce && "IntersectionObserver" in window) {
+    // Each letter is placed where the whole word puts it, so the font's
+    // kerning holds and the name is the same width before, during and after.
+    const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
+    if (!reduce && "IntersectionObserver" in window) fonts.then(() => {
       const layers = svg.querySelectorAll(".k-fword__base, .k-fword__pen");
+      const word = layers[0].textContent;
+      const xs = [...word].map((_, i) => layers[0].getStartPositionOfChar(i).x);
       let last = null;
       layers.forEach((t) => {
-        const chars = [...t.textContent];
         t.textContent = "";
         let i = 0;
-        chars.forEach((c) => {
+        [...word].forEach((c, k) => {
           const s = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
           s.textContent = c;
+          s.setAttribute("x", xs[k].toFixed(2));
           if (c.trim()) s.style.setProperty("--i", i++);
           t.appendChild(s);
           if (c.trim() && t.classList.contains("k-fword__pen")) last = s;
@@ -59,7 +64,7 @@
         { threshold: 0.6 }
       );
       io.observe(svg);
-    }
+    });
 
     if (!fine) return;
     let cur = null;

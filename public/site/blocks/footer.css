@@ -215,6 +215,12 @@
 .k-flink__arrow--next {
   transform: translate(-130%, 130%);
 }
+/* The arrows are drawn icons; inside their swap cell they sit as blocks */
+.k-fmail__arrow .k-arrow,
+.k-flink__arrow .k-arrow {
+  display: block;
+  vertical-align: 0;
+}
 
 /* The full name as an outline. A faint stroke at rest; on hover a soft
    gradient (a light blue core, #3E5DF2, then soft lilac) follows the cursor, eased so

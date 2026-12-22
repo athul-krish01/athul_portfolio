@@ -174,12 +174,62 @@
   background: rgba(255, 255, 255, 0.09);
   transition: background-color 200ms var(--ease-out);
 }
-.k-fmail__arrow {
-  grid-area: 1 / 1;
-  transition: transform 240ms var(--ease-out);
+/* Click to copy: the address gives way to "Copied to clipboard" and the copy
+   icon to a tick, then both come back. Both labels share one cell, so the
+   pill keeps its width. */
+.k-footer button.k-fmail {
+  border: 0;
+  font: inherit;
+  font-size: var(--t-body-lg);
+  line-height: var(--lh-body-lg);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--k-f-fg);
+  text-align: left;
+  cursor: pointer;
 }
-.k-fmail__arrow--next {
-  transform: translate(-130%, 130%);
+.k-fmail__text {
+  display: grid;
+}
+.k-fmail__addr,
+.k-fmail__done,
+.k-fmail__ico {
+  grid-area: 1 / 1;
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), filter 200ms var(--ease-out);
+}
+.k-fmail__done {
+  opacity: 0;
+  transform: translateY(6px);
+  filter: blur(2px);
+}
+.k-fmail.is-copied .k-fmail__addr {
+  opacity: 0;
+  transform: translateY(-6px);
+  filter: blur(2px);
+}
+.k-fmail.is-copied .k-fmail__done {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+.k-fmail__ico svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+.k-fmail__ico--check,
+.k-fmail.is-copied .k-fmail__ico:not(.k-fmail__ico--check) {
+  opacity: 0;
+  transform: scale(0.6);
+  filter: blur(2px);
+}
+.k-fmail.is-copied .k-fmail__ico--check {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+.k-fmail.is-copied .k-fmail__go {
+  background: var(--k-f-accent);
 }
 
 .k-fplate__links {
@@ -242,7 +292,6 @@
   transform: translate(-130%, 130%);
 }
 /* The arrows are drawn icons; inside their swap cell they sit as blocks */
-.k-fmail__arrow .k-arrow,
 .k-flink__arrow .k-arrow {
   display: block;
   vertical-align: 0;
@@ -423,12 +472,6 @@
   .k-fmail:hover .k-fmail__go {
     background: var(--k-f-accent);
   }
-  .k-fmail:hover .k-fmail__arrow {
-    transform: translate(130%, -130%);
-  }
-  .k-fmail:hover .k-fmail__arrow--next {
-    transform: translate(0, 0);
-  }
   .k-fplate:hover .k-screw {
     rotate: 0deg;
   }
@@ -452,9 +495,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .k-fmail__arrow,
   .k-flink__arrow {
     transition: none;
+  }
+  .k-fmail__addr,
+  .k-fmail__done,
+  .k-fmail__ico {
+    transform: none !important;
+    filter: none !important;
   }
 }
 
@@ -502,7 +550,7 @@
   .k-fmail {
     max-width: 100%;
     height: 52px;
-    gap: 10px;
+    gap: 8px;
     padding: 0 6px;
   }
   .k-fmail__icon,
@@ -513,6 +561,10 @@
   }
   .k-fmail__text {
     min-width: 0;
+    padding-right: 0;
+  }
+  .k-fmail__addr,
+  .k-fmail__done {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

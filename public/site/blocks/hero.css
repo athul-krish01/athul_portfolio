@@ -163,11 +163,6 @@
    The surface lives on ::after so the overlay can sit on top of the dome. The
    overlay switches on instantly on hover and fades out over 150ms when the
    pointer leaves; pressing deepens it and tightens the edge. No scaling. */
-@property --k-ov {
-  syntax: "<color>";
-  inherits: false;
-  initial-value: transparent;
-}
 .k-hero__actions {
   display: flex;
   align-items: center;

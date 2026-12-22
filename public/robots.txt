@@ -1,0 +1,6 @@
+# Every crawler, including the link preview bots of X, LinkedIn, WhatsApp
+# and Slack, may read every page.
+User-agent: *
+Allow: /
+
+Sitemap: https://athulkrish-design.vercel.app/sitemap.xml

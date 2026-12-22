@@ -30,6 +30,8 @@
     const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
     if (!reduce && "IntersectionObserver" in window) fonts.then(() => {
       const layers = svg.querySelectorAll(".k-fword__base, .k-fword__pen");
+      // Not drawn (a hidden footer, as in the case sheet): nothing to write in
+      if (!layers[0].getNumberOfChars() || !svg.getBoundingClientRect().width) return;
       const word = layers[0].textContent;
       const xs = [...word].map((_, i) => layers[0].getStartPositionOfChar(i).x);
       let last = null;

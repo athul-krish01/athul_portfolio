@@ -81,6 +81,57 @@ body::before {
   pointer-events: none;
 }
 
+/* Sections rise in as they come into view (case.js) */
+html.k-reveal .board > *:not(.hero-band) {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 600ms var(--ease-out), transform 700ms var(--ease-out);
+}
+html.k-reveal .board > .is-in {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.k-reveal .board > *:not(.hero-band) {
+    transform: none;
+    transition: opacity 300ms ease;
+  }
+}
+
+/* In the homepage's case sheet (?embed): no nav or footer, less room above
+   the breadcrumb. The guides, the dashed joints and the section strokes on
+   the left come in only once the sheet is full screen. */
+html.k-embed .k-nav,
+html.k-embed .k-footer {
+  display: none;
+}
+html.k-embed .k-nav + * {
+  margin-top: 0;
+}
+html.k-embed .hero-band {
+  padding-top: 72px;
+}
+html.k-embed .k-more {
+  padding-bottom: 96px;
+}
+body::before,
+.hero-band::before,
+.hero-band::after,
+.k-more::before,
+.k-more::after,
+#nav {
+  transition: opacity 450ms ease;
+}
+html.k-embed:not(.k-full) body::before,
+html.k-embed:not(.k-full) .hero-band::before,
+html.k-embed:not(.k-full) .hero-band::after,
+html.k-embed:not(.k-full) .k-more::before,
+html.k-embed:not(.k-full) .k-more::after,
+html.k-embed:not(.k-full) #nav {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
 /* Homepage pieces (nav, previous / next, footer) speak the homepage's type.
    The case pages zero every margin and padding, so lists and links are
    reset here only inside these pieces. */

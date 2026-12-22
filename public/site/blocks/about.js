@@ -47,3 +47,34 @@
     el.addEventListener("pointercancel", drop);
   });
 })();
+
+// How I like to work: each icon acts out its principle while its row is
+// hovered. The first time the list scrolls into view, the icons play once in
+// turn (on every screen, since phones have no hover) and settle back.
+(function () {
+  const items = [...document.querySelectorAll(".k-about__item")];
+  if (!items.length) return;
+  const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (fine) {
+    items.forEach((el) => {
+      el.addEventListener("pointerenter", () => el.classList.add("is-on"));
+      el.addEventListener("pointerleave", () => el.classList.remove("is-on"));
+    });
+  }
+
+  if (reduce || !("IntersectionObserver" in window)) return;
+  const list = items[0].parentElement;
+  const io = new IntersectionObserver((entries) => {
+    if (!entries[0].isIntersecting) return;
+    io.disconnect();
+    items.forEach((el, i) => {
+      setTimeout(() => el.classList.add("is-on"), i * 180);
+      setTimeout(() => {
+        if (!fine || !el.matches(":hover")) el.classList.remove("is-on");
+      }, i * 180 + 900);
+    });
+  }, { rootMargin: "0px 0px -30% 0px", threshold: 0.4 });
+  io.observe(list);
+})();

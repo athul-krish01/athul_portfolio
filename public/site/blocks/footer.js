@@ -25,16 +25,21 @@
 
     // Writing in: split the resting outline and the pen into one span per
     // letter, then trace them in order the first time the name is in view.
-    if (!reduce && "IntersectionObserver" in window) {
+    // Each letter is placed where the whole word puts it, so the font's
+    // kerning holds and the name is the same width before, during and after.
+    const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
+    if (!reduce && "IntersectionObserver" in window) fonts.then(() => {
       const layers = svg.querySelectorAll(".k-fword__base, .k-fword__pen");
+      const word = layers[0].textContent;
+      const xs = [...word].map((_, i) => layers[0].getStartPositionOfChar(i).x);
       let last = null;
       layers.forEach((t) => {
-        const chars = [...t.textContent];
         t.textContent = "";
         let i = 0;
-        chars.forEach((c) => {
+        [...word].forEach((c, k) => {
           const s = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
           s.textContent = c;
+          s.setAttribute("x", xs[k].toFixed(2));
           if (c.trim()) s.style.setProperty("--i", i++);
           t.appendChild(s);
           if (c.trim() && t.classList.contains("k-fword__pen")) last = s;
@@ -59,7 +64,7 @@
         { threshold: 0.6 }
       );
       io.observe(svg);
-    }
+    });
 
     if (!fine) return;
     let cur = null;
@@ -96,15 +101,37 @@
 
   // Dots ---------------------------------------------------------------------------
   if (!fine || reduce) return;
+  // The glow eases toward the cursor each frame, so it trails and flows
+  // instead of sticking to the pointer. The position is set on the dots
+  // layer only, so nothing else on the plate restyles.
   document.querySelectorAll("[data-dots]").forEach((plate) => {
+    const dots = plate.querySelector(".k-fplate__dots");
+    if (!dots) return;
+    let cur = null;
+    let target = null;
+    let raf = 0;
+    const draw = () => {
+      dots.style.setProperty("--gx", cur.x.toFixed(1) + "px");
+      dots.style.setProperty("--gy", cur.y.toFixed(1) + "px");
+    };
+    const tick = () => {
+      cur.x += (target.x - cur.x) * 0.1;
+      cur.y += (target.y - cur.y) * 0.1;
+      draw();
+      raf = Math.hypot(target.x - cur.x, target.y - cur.y) > 0.4 ? requestAnimationFrame(tick) : 0;
+    };
     plate.addEventListener("pointermove", (e) => {
       const r = plate.getBoundingClientRect();
-      plate.style.setProperty("--mx", e.clientX - r.left + "px");
-      plate.style.setProperty("--my", e.clientY - r.top + "px");
+      target = { x: e.clientX - r.left, y: e.clientY - r.top };
+      if (!cur) {
+        cur = { ...target };
+        draw();
+      }
+      dots.classList.add("is-lit");
+      if (!raf) raf = requestAnimationFrame(tick);
     });
     plate.addEventListener("pointerleave", () => {
-      plate.style.setProperty("--mx", "-999px");
-      plate.style.setProperty("--my", "-999px");
+      dots.classList.remove("is-lit");
     });
   });
 })();

@@ -21,8 +21,6 @@
 }
 
 .k-fplate {
-  --mx: -999px;
-  --my: -999px;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -35,7 +33,12 @@
 }
 
 /* Dots: barely there, warming up softly around the cursor */
+/* The glow follows an eased point (--gx, --gy, set on the dots by
+   footer.js), so it flows behind the cursor: a wide blue halo, and a
+   brighter core where the dots grow a little. It fades in and out with the
+   cursor rather than popping. */
 .k-fplate__dots,
+.k-fplate__dots::before,
 .k-fplate__dots::after {
   position: absolute;
   inset: 0;
@@ -46,14 +49,37 @@
   background-position: 14px 14px;
 }
 .k-fplate__dots {
+  --gx: -999px;
+  --gy: -999px;
   color: rgba(255, 255, 255, 0.035);
 }
+.k-fplate__dots::before,
 .k-fplate__dots::after {
   content: "";
-  color: var(--k-f-accent);
-  opacity: 0.45;
-  -webkit-mask-image: radial-gradient(circle 130px at var(--mx) var(--my), #000, transparent);
-  mask-image: radial-gradient(circle 130px at var(--mx) var(--my), #000, transparent);
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+.k-fplate__dots::after {
+  color: #5b78ff;
+  background-image: radial-gradient(circle, currentColor 1.3px, transparent 1.6px),
+    radial-gradient(circle 260px at var(--gx) var(--gy), rgba(62, 93, 242, 0.22), transparent 70%);
+  background-size: 28px 28px, 100% 100%;
+  background-position: 14px 14px, 0 0;
+  -webkit-mask-image: radial-gradient(circle 280px at var(--gx) var(--gy), #000 25%, rgba(0, 0, 0, 0.45) 60%, transparent);
+  mask-image: radial-gradient(circle 280px at var(--gx) var(--gy), #000 25%, rgba(0, 0, 0, 0.45) 60%, transparent);
+}
+.k-fplate__dots::before {
+  z-index: 0;
+  color: #d2dbff;
+  background-image: radial-gradient(circle, currentColor 1.8px, transparent 2.2px);
+  -webkit-mask-image: radial-gradient(circle 130px at var(--gx) var(--gy), #000 15%, transparent);
+  mask-image: radial-gradient(circle 130px at var(--gx) var(--gy), #000 15%, transparent);
+}
+.k-fplate__dots.is-lit::after {
+  opacity: 1;
+}
+.k-fplate__dots.is-lit::before {
+  opacity: 1;
 }
 
 /* Screws holding it to the page; they straighten while you're on the plate */
@@ -215,6 +241,12 @@
 .k-flink__arrow--next {
   transform: translate(-130%, 130%);
 }
+/* The arrows are drawn icons; inside their swap cell they sit as blocks */
+.k-fmail__arrow .k-arrow,
+.k-flink__arrow .k-arrow {
+  display: block;
+  vertical-align: 0;
+}
 
 /* The full name as an outline. A faint stroke at rest; on hover a soft
    gradient (a light blue core, #3E5DF2, then soft lilac) follows the cursor, eased so
@@ -314,15 +346,72 @@
   line-height: var(--lh-small);
   color: var(--k-f-faint);
 }
-.k-fplate__status {
+
+/* Availability badge, used in About and here: a small dark "Open" tag with a
+   live dot, then the rest of the sentence, on a flat tinted pill. No border,
+   shadow or hover, so it never reads as a button. */
+.k-avail {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  height: 30px;
+  padding: 3px 12px 3px 3px;
+  border-radius: 999px;
+  font-size: var(--t-small);
+  line-height: var(--lh-small);
+  color: var(--ink-2);
+  background: rgba(42, 38, 26, 0.055);
+  white-space: nowrap;
 }
-.k-fplate__dot {
-  width: 7px;
-  height: 7px;
+.k-avail__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px 0 9px;
+  border-radius: 999px;
+  font-size: var(--t-micro);
+  line-height: var(--lh-micro);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: #fff;
+  background: var(--ink);
+}
+.k-avail__dot {
+  position: relative;
+  flex: none;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
+  background: #4ade80;
+}
+/* A ring that slowly widens and fades, like a status light that is on */
+.k-avail__dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  opacity: 0.6;
+  animation: k-avail-live 2.4s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+@keyframes k-avail-live {
+  0% { transform: scale(1); opacity: 0.6; }
+  70%, 100% { transform: scale(2.8); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-avail__dot::after { animation: none; opacity: 0; }
+}
+/* On the dark footer plate the colours flip */
+.k-avail--dark {
+  color: rgba(244, 244, 242, 0.72);
+  background: rgba(255, 255, 255, 0.07);
+}
+.k-avail--dark .k-avail__tag {
+  color: #151514;
+  background: #f4f4f2;
+}
+.k-avail--dark .k-avail__dot {
   background: var(--available);
 }
 

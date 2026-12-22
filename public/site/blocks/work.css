@@ -193,6 +193,53 @@
   color: var(--ink-3);
   text-wrap: pretty;
 }
+/* What the product is, after its name: quieter, on the same line */
+.k-work__domain {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 400;
+  letter-spacing: -0.006em;
+  color: var(--ink-3);
+}
+.k-work__domain::before {
+  content: "";
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--ink-4);
+}
+.k-work__project {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+
+/* Details: role, kind of project and year, like the case study's own header.
+   Small labels above plain values on a hairline, no chips, so the card stays calm */
+.k-work__meta {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  justify-content: start;
+  gap: 8px 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.k-work__meta dt {
+  font-size: var(--t-micro);
+  line-height: var(--lh-micro);
+  color: var(--ink-4);
+}
+.k-work__meta dd {
+  margin: 4px 0 0;
+  font-size: var(--t-small);
+  line-height: var(--lh-small);
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.k-work__meta dd:last-child {
+  font-variant-numeric: tabular-nums;
+}
+
 /* Chips sit on a hairline, tinted in the project's colour */
 .k-work__tags {
   display: flex;
@@ -341,6 +388,12 @@
   }
   .k-work__cover {
     height: 230px;
+  }
+  .k-work__meta {
+    gap: 8px 24px;
+  }
+  .k-work__meta dd {
+    white-space: nowrap;
   }
   .k-work__screen {
     left: 8%;

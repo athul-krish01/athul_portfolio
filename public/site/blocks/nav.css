@@ -113,8 +113,35 @@ html.is-scrolled .k-nav::before {
     0 0 0 1px rgba(42, 38, 26, 0.06);
   transform: translateX(var(--k-nav-x, 4px));
 }
+/* Liquid switch: the lead blob springs to the new tab, the tail follows a
+   beat later, and the goo filter (index.html, #k-goo: blur 6, contrast 18)
+   joins them, so the indicator stretches, can split into two drops on a
+   long move, and pulls back into one. The labels sit above, so text stays
+   crisp. The filter drops the blobs' own shadow, so the layer adds it. */
+.k-nav__goo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  filter: url(#k-goo) drop-shadow(0 1px 2px rgba(42, 38, 26, 0.12)) drop-shadow(0 0 0.5px rgba(42, 38, 26, 0.2));
+}
+.k-nav__goo-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
 .k-nav--ready .k-nav__indicator {
-  transition: transform 340ms var(--ease-drawer), width 340ms var(--ease-drawer);
+  transition: transform 440ms var(--ease-spring), width 440ms var(--ease-spring);
+}
+.k-nav--ready .k-nav__indicator--tail {
+  transition: transform 520ms var(--ease-drawer) 70ms, width 520ms var(--ease-drawer) 70ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-nav__indicator--tail {
+    display: none;
+  }
+  .k-nav--ready .k-nav__indicator {
+    transition: transform 240ms var(--ease-out), width 240ms var(--ease-out);
+  }
 }
 
 .k-nav__icon {

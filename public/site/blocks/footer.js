@@ -101,15 +101,37 @@
 
   // Dots ---------------------------------------------------------------------------
   if (!fine || reduce) return;
+  // The glow eases toward the cursor each frame, so it trails and flows
+  // instead of sticking to the pointer. The position is set on the dots
+  // layer only, so nothing else on the plate restyles.
   document.querySelectorAll("[data-dots]").forEach((plate) => {
+    const dots = plate.querySelector(".k-fplate__dots");
+    if (!dots) return;
+    let cur = null;
+    let target = null;
+    let raf = 0;
+    const draw = () => {
+      dots.style.setProperty("--gx", cur.x.toFixed(1) + "px");
+      dots.style.setProperty("--gy", cur.y.toFixed(1) + "px");
+    };
+    const tick = () => {
+      cur.x += (target.x - cur.x) * 0.1;
+      cur.y += (target.y - cur.y) * 0.1;
+      draw();
+      raf = Math.hypot(target.x - cur.x, target.y - cur.y) > 0.4 ? requestAnimationFrame(tick) : 0;
+    };
     plate.addEventListener("pointermove", (e) => {
       const r = plate.getBoundingClientRect();
-      plate.style.setProperty("--mx", e.clientX - r.left + "px");
-      plate.style.setProperty("--my", e.clientY - r.top + "px");
+      target = { x: e.clientX - r.left, y: e.clientY - r.top };
+      if (!cur) {
+        cur = { ...target };
+        draw();
+      }
+      dots.classList.add("is-lit");
+      if (!raf) raf = requestAnimationFrame(tick);
     });
     plate.addEventListener("pointerleave", () => {
-      plate.style.setProperty("--mx", "-999px");
-      plate.style.setProperty("--my", "-999px");
+      dots.classList.remove("is-lit");
     });
   });
 })();

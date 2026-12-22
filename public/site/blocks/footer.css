@@ -21,8 +21,6 @@
 }
 
 .k-fplate {
-  --mx: -999px;
-  --my: -999px;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -35,7 +33,12 @@
 }
 
 /* Dots: barely there, warming up softly around the cursor */
+/* The glow follows an eased point (--gx, --gy, set on the dots by
+   footer.js), so it flows behind the cursor: a wide blue halo, and a
+   brighter core where the dots grow a little. It fades in and out with the
+   cursor rather than popping. */
 .k-fplate__dots,
+.k-fplate__dots::before,
 .k-fplate__dots::after {
   position: absolute;
   inset: 0;
@@ -46,14 +49,37 @@
   background-position: 14px 14px;
 }
 .k-fplate__dots {
+  --gx: -999px;
+  --gy: -999px;
   color: rgba(255, 255, 255, 0.035);
 }
+.k-fplate__dots::before,
 .k-fplate__dots::after {
   content: "";
-  color: var(--k-f-accent);
-  opacity: 0.45;
-  -webkit-mask-image: radial-gradient(circle 130px at var(--mx) var(--my), #000, transparent);
-  mask-image: radial-gradient(circle 130px at var(--mx) var(--my), #000, transparent);
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+.k-fplate__dots::after {
+  color: #5b78ff;
+  background-image: radial-gradient(circle, currentColor 1.3px, transparent 1.6px),
+    radial-gradient(circle 260px at var(--gx) var(--gy), rgba(62, 93, 242, 0.22), transparent 70%);
+  background-size: 28px 28px, 100% 100%;
+  background-position: 14px 14px, 0 0;
+  -webkit-mask-image: radial-gradient(circle 280px at var(--gx) var(--gy), #000 25%, rgba(0, 0, 0, 0.45) 60%, transparent);
+  mask-image: radial-gradient(circle 280px at var(--gx) var(--gy), #000 25%, rgba(0, 0, 0, 0.45) 60%, transparent);
+}
+.k-fplate__dots::before {
+  z-index: 0;
+  color: #d2dbff;
+  background-image: radial-gradient(circle, currentColor 1.8px, transparent 2.2px);
+  -webkit-mask-image: radial-gradient(circle 130px at var(--gx) var(--gy), #000 15%, transparent);
+  mask-image: radial-gradient(circle 130px at var(--gx) var(--gy), #000 15%, transparent);
+}
+.k-fplate__dots.is-lit::after {
+  opacity: 1;
+}
+.k-fplate__dots.is-lit::before {
+  opacity: 1;
 }
 
 /* Screws holding it to the page; they straighten while you're on the plate */

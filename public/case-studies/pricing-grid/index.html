@@ -460,7 +460,9 @@ posthog.init("phc_wcpauUP3SHdhqF9FPPUTnz9ZddwSrCAbaDzULXX25LSy", { api_host: "ht
         </a>
 
         <nav class="k-nav__pill k-nav__pill--labels" aria-label="Sections">
-          <span class="k-nav__indicator" aria-hidden="true"></span>
+          <!-- Liquid indicator: two blobs merged by the goo filter below; the second trails the first -->
+          <span class="k-nav__goo" aria-hidden="true"><span class="k-nav__indicator"></span><span class="k-nav__indicator k-nav__indicator--tail"></span></span>
+          <svg class="k-nav__goo-defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="k-goo" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" /><feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" result="goo" /><feComposite in="SourceGraphic" in2="goo" operator="atop" /></filter></svg>
           <a class="k-nav__tab" href="/#top"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l-2 0l9 -9l9 9l-2 0" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" /><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" /></svg><span>Home</span></a>
           <a class="k-nav__tab" href="/#work" aria-current="true"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /><path d="M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /><path d="M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /><path d="M14 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /></svg><span>Work</span></a>
           <a class="k-nav__tab" href="/#about"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></svg><span>About</span></a>

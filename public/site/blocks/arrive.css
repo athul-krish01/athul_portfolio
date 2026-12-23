@@ -1,0 +1,62 @@
+/* BLOCK: arrive · option K
+   The page reveals itself on arrival, after julius.fm: every word of the
+   hello rises 16px and fades in, one after another; the paragraphs come a
+   line at a time; the portrait and the buttons grow in from a little
+   smaller. Further down, each section does the same as it scrolls into
+   view. 850ms on a soft ease-out, 40 to 60ms apart. It runs only on
+   arrival, so it can take its time.
+
+   html.k-arrive (set in the head, before the first paint) hides the groups
+   until blocks/arrive.js has split them and started them. Without script,
+   nothing is hidden. Arriving already scrolled down skips the hero's run. */
+
+.k-arrive :is(
+    .k-hero__me,
+    .k-hero__hello,
+    .k-hero__sub,
+    .k-hero__actions,
+    .k-work__head,
+    .k-work__list > li,
+    .k-ab-desk,
+    .k-about__text > *
+  ):not(.rv-on) {
+  opacity: 0;
+}
+
+/* A word, kept whole so it can move */
+.k-w {
+  display: inline-block;
+}
+
+.k-rv {
+  animation: k-rv-rise 850ms cubic-bezier(0.22, 1, 0.36, 1) var(--rv-d, 0s) both;
+}
+.k-rv--scale {
+  animation-name: k-rv-grow;
+}
+@keyframes k-rv-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rv-dist, 16px));
+  }
+}
+@keyframes k-rv-grow {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rv-dist, 16px)) scale(var(--rv-scale, 0.82));
+  }
+}
+
+/* Reduced motion: the same order, as a fade only */
+@media (prefers-reduced-motion: reduce) {
+  .k-rv,
+  .k-rv--scale {
+    animation-name: k-rv-fade;
+    animation-duration: 500ms;
+  }
+  @keyframes k-rv-fade {
+    from {
+      opacity: 0;
+    }
+  }
+}

@@ -19,6 +19,14 @@
     <link rel="stylesheet" href="/site/blocks/work.css" />
     <link rel="stylesheet" href="/site/blocks/about.css" />
     <link rel="stylesheet" href="/site/blocks/footer.css" />
+    <link rel="stylesheet" href="/site/blocks/arrive.css" />
+    <!-- Arrival reveal: hide the hero's groups before the first paint (blocks/arrive.js plays them). Shows everything after 4s if that script never runs. -->
+    <script>
+      (function (r) {
+        r.classList.add("k-arrive");
+        setTimeout(function () { if (!r.classList.contains("rv-live")) r.classList.remove("k-arrive"); }, 4000);
+      })(document.documentElement);
+    </script>
     <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" type="image/png" sizes="32x32" href="/site/icons/favicon-32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/site/icons/favicon-16.png">
@@ -325,6 +333,7 @@
       </div>
     </footer>
 
+    <script src="/site/blocks/arrive.js"></script>
     <script src="/site/blocks/about.js"></script>
     <script src="/site/blocks/nav.js"></script>
     <script src="/site/blocks/footer.js"></script>

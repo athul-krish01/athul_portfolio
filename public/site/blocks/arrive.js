@@ -162,6 +162,14 @@
   } else if (hero) {
     play(hero, START);
     hero.done = true;
+    // Whatever else is on the first screen (the Selected work title on a
+    // laptop) follows straight after, so the page never looks like it ends
+    scenes.forEach((s) => {
+      if (!s.done && s.box.getBoundingClientRect().top < window.innerHeight) {
+        play(s, heroEnds);
+        s.done = true;
+      }
+    });
   }
 
   const rest = scenes.filter((s) => !s.done);

@@ -58,4 +58,65 @@
     },
     true
   );
+
+  // Reading, on top of the clicks:
+  //   "Case study viewed"  once per visit to a case page, with its name.
+  //   "Case study read"    at 25, 50, 75 and 100 percent of the case itself
+  //                        (the board, not the footer), once each, so a
+  //                        funnel shows how far people get in each one.
+  //   "Section viewed"     on the homepage, once each for Selected work,
+  //                        About and the contact footer.
+  if (window.kNoTrack) return;
+  const send = (name, props) => {
+    if (window.posthog && typeof window.posthog.capture === "function") {
+      window.posthog.capture(name, Object.assign({ page: location.pathname }, props));
+    }
+  };
+
+  const CASES = { hirebit: "Hirebit", ppm: "Workura", "pricing-grid": "Pricing grid" };
+  const slug = (location.pathname.match(/(?:work|case-studies)\/([a-z-]+)/) || [])[1];
+  const board = document.querySelector("main.board");
+
+  if (board && CASES[slug]) {
+    const name = CASES[slug];
+    send("Case study viewed", { case: name });
+    const marks = [25, 50, 75, 100];
+    let ticking = false;
+    const check = () => {
+      ticking = false;
+      const r = board.getBoundingClientRect();
+      const seen = Math.min(1, (window.innerHeight - r.top) / Math.max(1, r.height)) * 100;
+      while (marks.length && seen >= marks[0] - 1) {
+        const percent = marks.shift();
+        send("Case study read", { case: name, percent });
+      }
+      if (!marks.length) window.removeEventListener("scroll", onScroll);
+    };
+    const onScroll = () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(check); }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    // After layout and the page's own scroll restore.
+    window.addEventListener("load", check);
+    return;
+  }
+
+  const SECTIONS = { work: "Selected work", about: "About", contact: "Contact" };
+  const boxes = Object.keys(SECTIONS).map((id) => document.getElementById(id)).filter(Boolean);
+  if (!boxes.length || !("IntersectionObserver" in window)) return;
+  // Counted once a section fills a third of the screen, or all of it when
+  // it is shorter than that, so a glimpse past the edge doesn't count.
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((en) => {
+        const fill = en.intersectionRect.height / window.innerHeight;
+        if (en.isIntersecting && (fill >= 0.33 || en.intersectionRatio >= 0.9)) {
+          send("Section viewed", { section: SECTIONS[en.target.id] });
+          io.unobserve(en.target);
+        }
+      });
+    },
+    { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1] }
+  );
+  boxes.forEach((b) => io.observe(b));
 })();

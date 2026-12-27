@@ -1,0 +1,574 @@
+/* Glimpse lab: three ways to put the work on the first screen.
+   Ribbon: a slow strip of screens drifts under the buttons (North).
+   Shelf: big cards in a row, cut off by the bottom of the screen, scrolled
+   sideways (Julius).
+   Desk: three screens stacked like printouts beside the copy, so the work is
+   in view without scrolling.
+   Every screen opens its case study. */
+
+.g-v {
+  display: none;
+}
+[data-glimpse="ribbon"] .g-ribbon,
+[data-glimpse="shelf"] .g-shelf {
+  display: block;
+}
+[data-glimpse="desk"] .g-desk {
+  display: flex;
+}
+.g-v .ti {
+  width: 14px;
+  height: 14px;
+}
+
+/* Ribbon and Shelf: a tighter greeting, so the screens rise into the first view */
+:is([data-glimpse="ribbon"], [data-glimpse="shelf"]) .k-hero {
+  padding-top: clamp(20px, 3.4vh, 56px);
+  padding-bottom: 0;
+}
+:is([data-glimpse="ribbon"], [data-glimpse="shelf"]) .k-hero--greeting {
+  --k-chip: clamp(52px, 7vh, 80px);
+  --k-chip-r: 18px;
+}
+:is([data-glimpse="ribbon"], [data-glimpse="shelf"]) .k-hero--greeting .k-hero__me {
+  margin-bottom: clamp(16px, 2.6vh, 28px);
+}
+/* The same words, a size down, as in Desk */
+:is([data-glimpse="ribbon"], [data-glimpse="shelf"], [data-glimpse="desk"]) .k-hero__hello {
+  font-size: clamp(38px, 3.4vw, 50px);
+  line-height: 1.08;
+}
+:is([data-glimpse="ribbon"], [data-glimpse="shelf"], [data-glimpse="desk"]) .k-hero__sub {
+  margin-top: clamp(14px, 2.2vh, 22px);
+  font-size: var(--t-body-lg);
+  line-height: var(--lh-body-lg);
+}
+:is([data-glimpse="ribbon"], [data-glimpse="shelf"], [data-glimpse="desk"]) .k-hero__sub--more {
+  margin-top: 10px;
+}
+:is([data-glimpse="ribbon"], [data-glimpse="shelf"]) .k-hero__actions {
+  margin-top: clamp(20px, 3vh, 32px);
+}
+
+/* The project's name on a screen ---------------------------------------------- */
+.g-tag {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: calc(100% - 28px);
+  height: 30px;
+  padding: 0 9px 0 11px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.94);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  color: var(--ink);
+  box-shadow: 0 0 0 1px rgba(42, 38, 26, 0.08), 0 6px 14px -6px rgba(42, 38, 26, 0.28);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 160ms var(--ease-out), transform 220ms var(--ease-out);
+}
+.g-tag--on {
+  opacity: 1;
+  transform: none;
+}
+.g-tag__dom {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+.g-tag__go {
+  display: inline-flex;
+  color: var(--ink-4);
+  transition: transform var(--t-fast) var(--ease-out);
+}
+
+/* Ribbon ------------------------------------------------------------------------ */
+.g-ribbon {
+  --g-h: clamp(150px, 22vh, 250px);
+  --g-gap: 16px;
+  margin-top: clamp(16px, 3vh, 48px);
+  padding-block: 8px 16px;
+  overflow: hidden;
+  /* Screens fade in and out at the sides instead of being cut */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.g-ribbon__track {
+  display: flex;
+  width: max-content;
+  animation: g-drift 95s linear infinite;
+}
+.g-ribbon__list {
+  display: flex;
+  gap: var(--g-gap);
+  margin: 0;
+  padding: 0 var(--g-gap) 0 0;
+  list-style: none;
+}
+@keyframes g-drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.g-tile {
+  position: relative;
+  display: block;
+  height: var(--g-h);
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--k-tint);
+  box-shadow: inset 0 0 0 1px rgba(42, 38, 26, 0.05);
+  transition: transform 240ms var(--ease-out);
+}
+.g-tile__img {
+  display: block;
+  width: auto;
+  height: 100%;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(42, 38, 26, 0.07), 0 1px 2px rgba(42, 38, 26, 0.06);
+}
+.g-tile:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.g-tile:focus-visible .g-tag {
+  opacity: 1;
+  transform: none;
+}
+/* Looking at a screen stops the strip */
+.g-ribbon:focus-within .g-ribbon__track {
+  animation-play-state: paused;
+}
+@media (hover: hover) and (pointer: fine) {
+  .g-ribbon:hover .g-ribbon__track {
+    animation-play-state: paused;
+  }
+  .g-tile:hover {
+    transform: translateY(-4px);
+  }
+  .g-tile:hover .g-tag {
+    opacity: 1;
+    transform: none;
+  }
+  .g-tile:hover .g-tag__go {
+    transform: translate(2px, -2px);
+  }
+}
+
+/* Shelf ------------------------------------------------------------------------- */
+.g-shelf {
+  --g-h: clamp(230px, 47vh, 440px);
+  margin-top: clamp(24px, 4vh, 56px);
+}
+.g-shelf__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: var(--k-col, min(1200px, 100% - 144px));
+  margin: 0 auto 14px;
+}
+.g-shelf__hint {
+  font-size: var(--t-small);
+  line-height: var(--lh-small);
+  color: var(--ink-3);
+}
+.g-shelf__nav {
+  display: flex;
+  gap: 8px;
+}
+.g-round {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink-2);
+  cursor: pointer;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.16), 0 1px 2px rgba(0, 0, 0, 0.05);
+  transition: opacity var(--t-fast) var(--ease-out), background-color var(--t-fast) ease;
+}
+.g-round .ti {
+  width: 18px;
+  height: 18px;
+}
+.g-round:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.g-round:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .g-round:not(:disabled):hover {
+    background: #f4f4f1;
+  }
+}
+.g-shelf__row {
+  /* Lines the first card up with the page column; the last can scroll to it too */
+  --g-pad: calc((100% - var(--k-col, min(1200px, 100% - 144px))) / 2);
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 2px var(--g-pad) 28px;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--g-pad);
+  scrollbar-width: none;
+}
+.g-shelf__row::-webkit-scrollbar {
+  display: none;
+}
+.g-shelf__row > li {
+  flex: none;
+  scroll-snap-align: start;
+}
+.g-shelf__row:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .g-shelf__row {
+    cursor: grab;
+  }
+}
+.g-shelf__row.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+}
+.g-shelf__row.is-dragging .g-card {
+  pointer-events: none;
+}
+.g-card {
+  position: relative;
+  display: block;
+  height: var(--g-h);
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--k-tint);
+  box-shadow: inset 0 0 0 1px rgba(42, 38, 26, 0.05);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.g-card__stage {
+  position: absolute;
+  inset: 0;
+}
+.g-card__img {
+  position: absolute;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(42, 38, 26, 0.07), 0 18px 40px -18px rgba(42, 38, 26, 0.35);
+  transition: transform 360ms var(--ease-out);
+  -webkit-user-drag: none;
+}
+/* A whole screen sits in from the top left and runs off the other two edges */
+.g-card--screen .g-card__img {
+  left: 7%;
+  top: 9%;
+  width: 118%;
+  height: auto;
+}
+/* A detail is shown whole, centred */
+.g-card--detail .g-card__img {
+  left: 50%;
+  top: 44%;
+  width: auto;
+  height: auto;
+  max-width: 82%;
+  max-height: 68%;
+  border-radius: 12px;
+  translate: -50% -50%;
+}
+.g-card:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .g-card:hover .g-card__img {
+    transform: translateY(-6px);
+  }
+  .g-card:hover .g-tag__go {
+    transform: translate(2px, -2px);
+  }
+}
+/* A cue that the page goes on; it leaves after the first scroll */
+.g-scrollcue {
+  position: fixed;
+  left: 50%;
+  bottom: 68px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px 0 14px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.9);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+  box-shadow: 0 0 0 1px rgba(42, 38, 26, 0.08), 0 8px 20px -8px rgba(42, 38, 26, 0.3);
+  translate: -50% 0;
+  transition: opacity 200ms var(--ease-out), transform 240ms var(--ease-out);
+}
+.g-scrollcue span {
+  display: inline-flex;
+  animation: g-nudge 1.6s var(--ease-in-out) infinite;
+}
+@keyframes g-nudge {
+  50% {
+    transform: translateY(2px);
+  }
+}
+.g-scrolled .g-scrollcue {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+}
+
+/* Desk -------------------------------------------------------------------------- */
+[data-glimpse="desk"] .k-hero {
+  overflow-x: clip;
+}
+[data-glimpse="desk"] .k-hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+  column-gap: clamp(40px, 5vw, 88px);
+  align-items: start;
+}
+[data-glimpse="desk"] .k-hero__inner > :not(.g-desk) {
+  grid-column: 1;
+}
+.g-desk {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  align-self: center;
+  flex-direction: column;
+  gap: 22px;
+}
+.g-desk__pile {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+}
+.g-print {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 84%;
+  padding: 7px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(42, 38, 26, 0.07), 0 2px 4px rgba(42, 38, 26, 0.04), 0 26px 50px -24px rgba(42, 38, 26, 0.42);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  transition: transform 560ms var(--ease-in-out);
+  -webkit-user-drag: none;
+}
+.g-print__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: left top;
+  border-radius: 8px;
+  -webkit-user-drag: none;
+}
+.g-desk__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.g-desk__tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--r-pill);
+  background: var(--wash);
+}
+.g-desk__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-3);
+  cursor: pointer;
+  transition: color var(--t-fast) ease, background-color var(--t-fast) ease, box-shadow var(--t-fast) ease;
+}
+.g-desk__tab[aria-pressed="true"] {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+.g-desk__tab:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.g-desk__open {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--t-small);
+  font-weight: 500;
+  color: var(--ink);
+}
+.g-desk__open .ti {
+  color: var(--ink-4);
+  transition: transform var(--t-fast) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .g-desk__tab:not([aria-pressed="true"]):hover {
+    color: var(--ink);
+  }
+  .g-desk__open:hover .ti {
+    transform: translate(2px, -2px);
+  }
+}
+@media (max-width: 899px) {
+  [data-glimpse="desk"] .k-hero__inner {
+    display: block;
+  }
+  .g-desk {
+    margin-top: 40px;
+  }
+  .g-desk__pile {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+/* Phones ------------------------------------------------------------------------ */
+@media (max-width: 699px) {
+  .g-ribbon {
+    --g-h: 150px;
+    --g-gap: 12px;
+  }
+  .g-tile {
+    padding: 6px;
+    border-radius: 13px;
+  }
+  .g-tile__img {
+    border-radius: 7px;
+  }
+  .g-shelf {
+    --g-h: 220px;
+  }
+  .g-shelf__nav {
+    display: none;
+  }
+  .g-card {
+    aspect-ratio: 4 / 3;
+    border-radius: 18px;
+  }
+  .g-tag__dom {
+    display: none;
+  }
+  .g-scrollcue {
+    display: none;
+  }
+  .g-desk__tab {
+    padding: 0 10px;
+  }
+}
+
+/* Reduced motion: the strip stands still and scrolls by hand; nothing travels */
+@media (prefers-reduced-motion: reduce) {
+  .g-ribbon {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .g-ribbon__track {
+    animation: none;
+  }
+  .g-ribbon__list[aria-hidden="true"] {
+    display: none;
+  }
+  .g-tile,
+  .g-card__img,
+  .g-print {
+    transition: none;
+  }
+  .g-scrollcue span {
+    animation: none;
+  }
+}
+
+/* Picker (lab chrome, not part of any variant) ----------------------------------- */
+.g-picker {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #151514;
+  color: #fafafa;
+  font: 500 13px/1 var(--font);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+}
+.g-picker__label {
+  padding: 0 10px 0 12px;
+  color: rgba(250, 250, 250, 0.5);
+}
+.g-picker button {
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: rgba(250, 250, 250, 0.72);
+  font: inherit;
+  cursor: pointer;
+}
+.g-picker button[aria-pressed="true"] {
+  background: #fafafa;
+  color: #151514;
+}
+.g-picker kbd {
+  margin-left: 4px;
+  font: inherit;
+  font-size: 11px;
+  opacity: 0.45;
+}
+@media (max-width: 699px) {
+  /* Phones keep their tab bar at the bottom, so the picker goes up top */
+  .g-picker {
+    top: 68px;
+    right: 50%;
+    bottom: auto;
+    translate: 50% 0;
+  }
+  .g-picker__label,
+  .g-picker kbd {
+    display: none;
+  }
+}

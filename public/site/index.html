@@ -96,12 +96,12 @@
       <section class="k-hero" id="top" aria-label="Introduction">
         <div class="k-hero__inner k-hero--greeting">
           <div class="k-hero__me " tabindex="0" aria-label="Portrait of Athul. Things I enjoy: football, coffee, my MacBook, and cooking">
-                <!-- Stickers: 3D objects (Microsoft Fluent Emoji, MIT, see stickers/LICENSE) -->
+                <!-- Stickers: clay objects, modelled and rendered for this page (sticker-lab branch). blocks/stickers.js plays the moves -->
                 <ul class="k-hero__stickers" aria-hidden="true">
-                  <li class="k-hero__sticker" style="--k: 0; --r: -8deg"><img src="/site/stickers/football.png" alt="" width="256" height="256" /></li>
-                  <li class="k-hero__sticker" style="--k: 1; --r: 7deg"><img src="/site/stickers/coffee.png" alt="" width="256" height="256" /></li>
-                  <li class="k-hero__sticker" style="--k: 2; --r: -4deg"><img src="/site/stickers/laptop.png" alt="" width="256" height="256" /></li>
-                  <li class="k-hero__sticker" style="--k: 3; --r: 9deg"><img src="/site/stickers/pan.png" alt="" width="256" height="256" /></li>
+                  <li class="k-hero__sticker" style="--k: 0; --r: -8deg" data-thing="football" data-move="/site/stickers/football-move.webp"><img src="/site/stickers/football.webp" alt="" width="144" height="144" /></li>
+                  <li class="k-hero__sticker" style="--k: 1; --r: 7deg" data-thing="coffee" data-move="/site/stickers/coffee-move.webp"><img src="/site/stickers/coffee.webp" alt="" width="144" height="144" /></li>
+                  <li class="k-hero__sticker" style="--k: 2; --r: -4deg" data-thing="laptop" data-move="/site/stickers/laptop-move.webp"><img src="/site/stickers/laptop.webp" alt="" width="144" height="144" /></li>
+                  <li class="k-hero__sticker" style="--k: 3; --r: 9deg" data-thing="pan" data-move="/site/stickers/pan-move.webp"><img src="/site/stickers/pan.webp" alt="" width="144" height="144" /></li>
                 </ul>
                 <img class="k-hero__portrait" src="/site/photos/portrait-bw.webp" alt="Black and white portrait of Athul Krishna" width="96" height="96" />
               </div>
@@ -334,6 +334,7 @@
     </footer>
 
     <script src="/site/blocks/arrive.js"></script>
+    <script src="/site/blocks/stickers.js"></script>
     <script src="/site/blocks/about.js"></script>
     <script src="/site/blocks/nav.js"></script>
     <script src="/site/blocks/footer.js"></script>

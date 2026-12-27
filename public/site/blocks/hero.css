@@ -33,6 +33,10 @@
   height: var(--k-chip);
   border-radius: var(--k-chip-r);
   outline-offset: 4px;
+  -webkit-tap-highlight-color: transparent;
+}
+.k-hero__me:is(:focus-visible, .is-open) .k-hero__sticker {
+  pointer-events: auto; /* each one plays again when pointed at or tapped */
 }
 .k-hero__portrait {
   position: relative;
@@ -69,23 +73,35 @@
   transition: transform 220ms var(--ease-out), opacity 140ms var(--ease-out);
   transition-delay: calc((3 - var(--k)) * 25ms);
 }
-.k-hero__sticker img {
-  width: 100%;
-  height: 100%;
+.k-hero__sticker img,
+.k-hero__art {
+  position: absolute;
+  inset: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+}
+/* The same object as a sheet of 24 frames, 6 by 4, resting on the last one */
+.k-hero__art {
+  background-size: 600% 400%;
+  background-position: 100% 100%;
+}
+.has-move img {
+  visibility: hidden;
 }
 
-.k-hero__me:focus-visible .k-hero__sticker {
+.k-hero__me:is(:focus-visible, .is-open) .k-hero__sticker {
   opacity: 1;
   transform: translate(0, 0) scale(1) rotate(var(--r));
   transition: transform 460ms cubic-bezier(0.34, 1.3, 0.64, 1), opacity 180ms var(--ease-out);
   transition-delay: calc(var(--k) * 55ms);
 }
-.k-hero__me:focus-visible .k-hero__portrait {
+.k-hero__me:is(:focus-visible, .is-open) .k-hero__portrait {
   transform: rotate(-4deg) scale(1.03);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .k-hero__me:hover .k-hero__sticker {
+    pointer-events: auto;
     opacity: 1;
     transform: translate(0, 0) scale(1) rotate(var(--r));
     transition: transform 460ms cubic-bezier(0.34, 1.3, 0.64, 1), opacity 180ms var(--ease-out);
@@ -105,40 +121,41 @@
   }
 }
 
-/* Stickers are small 3D objects. They rise in from behind the portrait with a
+/* Stickers are small clay objects. They rise in from behind the portrait with a
    soft settle, then float gently while the portrait stays hovered. */
 .k-hero__sticker {
   transform: translate(calc((var(--k) * (var(--k-stick) + var(--k-stick-gap)) + 44px) * -1), 14px) scale(0.5);
 }
-.k-hero__sticker img {
+.k-hero__sticker img,
+.k-hero__art {
   /* A soft contact shadow so each object sits on the page */
-  filter: drop-shadow(0 10px 8px rgba(42, 38, 26, 0.16));
+  filter: drop-shadow(0 9px 7px rgba(42, 38, 26, 0.2));
   animation: k-float 2.6s ease-in-out infinite alternate;
   animation-delay: calc(var(--k) * -0.65s);
   animation-play-state: paused;
 }
-/* The pan and the mug sit smaller in their images; even them out */
-.k-hero__sticker img[src$="pan.png"] {
-  scale: 1.18;
+/* Even weight: a ball fills its picture, a pan doesn't */
+.k-hero__sticker[data-thing="football"] > * {
+  scale: 0.9;
 }
-.k-hero__sticker img[src$="coffee.png"] {
-  scale: 1.06;
+.k-hero__sticker[data-thing="pan"] > * {
+  scale: 1.12;
 }
 @keyframes k-float {
   from { transform: translateY(1.5px); }
   to { transform: translateY(-3px); }
 }
-.k-hero__me:focus-visible .k-hero__sticker {
+.k-hero__me:is(:focus-visible, .is-open) .k-hero__sticker {
   transform: translate(0, 0) scale(1) rotate(calc(var(--r) * 0.5));
 }
-.k-hero__me:focus-visible .k-hero__sticker img {
+.k-hero__me:is(:focus-visible, .is-open) .k-hero__sticker > * {
   animation-play-state: running;
 }
 @media (hover: hover) and (pointer: fine) {
   .k-hero__me:hover .k-hero__sticker {
     transform: translate(0, 0) scale(1) rotate(calc(var(--r) * 0.5));
   }
-  .k-hero__me:hover .k-hero__sticker img {
+  .k-hero__me:hover .k-hero__sticker > * {
     animation-play-state: running;
   }
 }
@@ -147,11 +164,11 @@
 @media (prefers-reduced-motion: reduce) {
   .k-hero__sticker,
   .k-hero__me:hover .k-hero__sticker,
-  .k-hero__me:focus-visible .k-hero__sticker {
+  .k-hero__me:is(:focus-visible, .is-open) .k-hero__sticker {
     transform: rotate(var(--r)) !important;
     transition: opacity 160ms var(--ease-out) !important;
   }
-  .k-hero__sticker img {
+  .k-hero__sticker > * {
     animation: none;
   }
   .k-hero__portrait {

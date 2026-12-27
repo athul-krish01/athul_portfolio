@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="/site/blocks/type.css" />
     <link rel="stylesheet" href="/site/blocks/nav.css" />
     <link rel="stylesheet" href="/site/blocks/hero.css" />
+    <link rel="stylesheet" href="/site/blocks/belt.css" />
     <link rel="stylesheet" href="/site/blocks/work.css" />
     <link rel="stylesheet" href="/site/blocks/about.css" />
     <link rel="stylesheet" href="/site/blocks/footer.css" />
@@ -113,12 +114,7 @@
             </h1>
             <p class="k-hero__sub">
               I'm a product designer with a background in B2B SaaS. I untangle complex workflows and make dense
-              information easier to navigate, paying attention to everything from the main interactions to empty
-              states and edge cases.
-            </p>
-            <p class="k-hero__sub k-hero__sub--more">
-              I prototype early, in code, because I want to see an idea work, not just look good. Now I'm bringing
-              that care to AI and consumer products.
+              information easier to navigate. Now I'm bringing that care to AI and consumer products.
             </p>
           </div>
 
@@ -127,6 +123,33 @@
             <a class="k-hero__btn k-hero__btn--ghost" data-track="Resume" data-track-place="Hero" href="https://drive.google.com/file/d/1wqoGYb3LiNcsQ3vEQ4oWZO1ju8Gm527q/view?usp=sharing" target="_blank" rel="noopener">Resume <span class="k-hero__arrow" aria-hidden="true"><svg class="ti k-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 7l-10 10" /><path d="M8 7l9 0l0 9" /></svg></span></a>
           </div>
         </div>
+
+        <!-- The belt: designs in containers of their own (blocks/belt.css, belt.js).
+             The second set repeats the first, so the loop has no end. -->
+        <div class="k-belt" role="group" aria-label="Screens I have designed" data-move>
+          <div class="k-belt__light" aria-hidden="true"></div>
+          <div class="k-belt__track">
+            <ul class="k-belt__set">
+              <li style="--i: 0"><a class="k-tile k-tile--wide k-tile--hirebit k-tile__hit" href="/work/hirebit" draggable="false" data-cursor="Read case study" data-track="Case study: Hirebit" data-track-place="Hero belt"><img class="k-tile__art k-tile__art--hirebit-dash" src="/site/belt/hirebit-dash.webp" alt="Hirebit dashboard" width="1440" height="900" fetchpriority="high" decoding="sync" draggable="false" /><img class="k-tile__art k-tile__art--teamload" src="/site/belt/teamload.webp" alt="Hirebit team load" width="1300" height="811" fetchpriority="high" decoding="sync" draggable="false" /></a></li>
+              <li style="--i: 1"><button class="k-tile k-tile--tall k-tile--calculator k-tile__hit" type="button" data-cursor="Look closer" data-view="calculator" data-kind="phone" data-track="Design: Calculator app" data-track-place="Hero belt"><img class="k-tile__art k-tile__art--calculator" src="/site/belt/calculator.webp" alt="Calculator app" width="700" height="1442" fetchpriority="high" decoding="sync" draggable="false" /></button></li>
+              <li style="--i: 2"><a class="k-tile k-tile--wide k-tile--workura k-tile__hit" href="/work/ppm" draggable="false" data-cursor="Read case study" data-track="Case study: Workura" data-track-place="Hero belt"><img class="k-tile__art k-tile__art--workura-dash" src="/site/belt/workura-dash.webp" alt="Workura projects dashboard" width="1440" height="900" fetchpriority="high" decoding="sync" draggable="false" /></a></li>
+              <li style="--i: 3"><div class="k-tile k-tile--mid k-tile--pair"><button class="k-tile__hit" type="button" data-cursor="Look closer" data-view="delivery" data-kind="phone" data-track="Design: Food delivery tracking" data-track-place="Hero belt"><img class="k-tile__art k-tile__art--delivery" src="/site/belt/delivery.webp" alt="Food delivery tracking" width="700" height="1447" decoding="sync" draggable="false" /></button><button class="k-tile__hit" type="button" data-cursor="Look closer" data-view="mars" data-kind="phone" data-track="Design: Mars explorer app" data-track-place="Hero belt"><img class="k-tile__art k-tile__art--mars" src="/site/belt/mars.webp" alt="Mars explorer app" width="700" height="1447" decoding="sync" draggable="false" /></button></div></li>
+              <li style="--i: 4"><button class="k-tile k-tile--mid k-tile--petzy k-tile__hit" type="button" data-cursor="Look closer" data-view="petzy" data-kind="web" data-track="Design: Petzy, a pet rescue site" data-track-place="Hero belt"><img class="k-tile__art k-tile__art--petzy" src="/site/belt/petzy.webp" alt="Petzy, a pet rescue site" width="1400" height="1149" decoding="sync" draggable="false" /></button></li>
+              <li style="--i: 5"><button class="k-tile k-tile--tall k-tile--transactions k-tile__hit" type="button" data-cursor="Look closer" data-view="transactions" data-kind="phone" data-track="Design: Bank transactions" data-track-place="Hero belt"><img class="k-tile__art k-tile__art--transactions" src="/site/belt/transactions.webp" alt="Bank transactions" width="700" height="1447" decoding="sync" draggable="false" /></button></li>
+              <li style="--i: 6"><a class="k-tile k-tile--wide k-tile--pricing k-tile__hit" href="/work/pricing-grid" draggable="false" data-cursor="Read case study" data-track="Case study: Pricing grid" data-track-place="Hero belt"><img class="k-tile__art k-tile__art--pricing-grid" src="/site/belt/pricing-grid.webp" alt="Pricing grid" width="1440" height="860" decoding="sync" draggable="false" /></a></li>
+            </ul>
+            <ul class="k-belt__set" aria-hidden="true">
+              <li style="--i: 0"><a class="k-tile k-tile--wide k-tile--hirebit k-tile__hit" tabindex="-1" href="/work/hirebit" draggable="false" data-cursor="Read case study" data-track="Case study: Hirebit" data-track-place="Hero belt"><img class="k-tile__art k-tile__art--hirebit-dash" src="/site/belt/hirebit-dash.webp" alt="" width="1440" height="900" decoding="sync" draggable="false" /><img class="k-tile__art k-tile__art--teamload" src="/site/belt/teamload.webp" alt="" width="1300" height="811" decoding="sync" draggable="false" /></a></li>
+              <li style="--i: 1"><button class="k-tile k-tile--tall k-tile--calculator k-tile__hit" tabindex="-1" type="button" data-cursor="Look closer" data-view="calculator" data-kind="phone" data-track="Design: Calculator app" data-track-place="Hero belt"><img class="k-tile__art k-tile__art--calculator" src="/site/belt/calculator.webp" alt="" width="700" height="1442" decoding="sync" draggable="false" /></button></li>
+              <li style="--i: 2"><a class="k-tile k-tile--wide k-tile--workura k-tile__hit" tabindex="-1" href="/work/ppm" draggable="false" data-cursor="Read case study" data-track="Case study: Workura" data-track-place="Hero belt"><img class="k-tile__art k-tile__art--workura-dash" src="/site/belt/workura-dash.webp" alt="" width="1440" height="900" decoding="sync" draggable="false" /></a></li>
+              <li style="--i: 3"><div class="k-tile k-tile--mid k-tile--pair"><button class="k-tile__hit" tabindex="-1" type="button" data-cursor="Look closer" data-view="delivery" data-kind="phone" data-track="Design: Food delivery tracking" data-track-place="Hero belt"><img class="k-tile__art k-tile__art--delivery" src="/site/belt/delivery.webp" alt="" width="700" height="1447" decoding="sync" draggable="false" /></button><button class="k-tile__hit" tabindex="-1" type="button" data-cursor="Look closer" data-view="mars" data-kind="phone" data-track="Design: Mars explorer app" data-track-place="Hero belt"><img class="k-tile__art k-tile__art--mars" src="/site/belt/mars.webp" alt="" width="700" height="1447" decoding="sync" draggable="false" /></button></div></li>
+              <li style="--i: 4"><button class="k-tile k-tile--mid k-tile--petzy k-tile__hit" tabindex="-1" type="button" data-cursor="Look closer" data-view="petzy" data-kind="web" data-track="Design: Petzy, a pet rescue site" data-track-place="Hero belt"><img class="k-tile__art k-tile__art--petzy" src="/site/belt/petzy.webp" alt="" width="1400" height="1149" decoding="sync" draggable="false" /></button></li>
+              <li style="--i: 5"><button class="k-tile k-tile--tall k-tile--transactions k-tile__hit" tabindex="-1" type="button" data-cursor="Look closer" data-view="transactions" data-kind="phone" data-track="Design: Bank transactions" data-track-place="Hero belt"><img class="k-tile__art k-tile__art--transactions" src="/site/belt/transactions.webp" alt="" width="700" height="1447" decoding="sync" draggable="false" /></button></li>
+              <li style="--i: 6"><a class="k-tile k-tile--wide k-tile--pricing k-tile__hit" tabindex="-1" href="/work/pricing-grid" draggable="false" data-cursor="Read case study" data-track="Case study: Pricing grid" data-track-place="Hero belt"><img class="k-tile__art k-tile__art--pricing-grid" src="/site/belt/pricing-grid.webp" alt="" width="1440" height="860" decoding="sync" draggable="false" /></a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="k-dock"><a class="k-cue" href="#work" data-track="Scroll cue" data-track-place="Hero">Scroll to see my work<svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l0 14" /><path d="M18 13l-6 6" /><path d="M6 13l6 6" /></svg></a></div>
       </section>
 
       <!-- BLOCK: work · option K · blocks/work.css
@@ -333,7 +356,14 @@
       </div>
     </footer>
 
+    <!-- A design from the belt, larger -->
+    <dialog class="k-view" aria-label="Design, larger">
+      <button class="k-view__close" type="button" aria-label="Close"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg></button>
+      <figure><img alt="" /><figcaption></figcaption></figure>
+    </dialog>
+
     <script src="/site/blocks/arrive.js"></script>
+    <script src="/site/blocks/belt.js"></script>
     <script src="/site/blocks/about.js"></script>
     <script src="/site/blocks/nav.js"></script>
     <script src="/site/blocks/footer.js"></script>

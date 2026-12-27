@@ -5,6 +5,7 @@
    action is the glass "Read case study" chip that follows the cursor. */
 
 .k-work {
+  scroll-margin-top: 56px; /* the title lands clear of the nav */
   --k-work-col: var(--k-col, min(1200px, 100% - 144px));
   --k-work-span: calc(var(--k-work-col) + var(--k-out, 40px) * 2);
   --k-work-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
